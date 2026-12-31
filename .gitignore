@@ -1,0 +1,19 @@
+﻿# build outputs / toolchains / third-party sources
+build/
+tools/zig/
+tools/src/
+tools/oclbuild/
+tools/zig-cache/
+*.zip
+*.papp
+*.ppk
+*.ocl
+*.exe
+*.dll
+*.bmp
+*.raw
+*.rgb565
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

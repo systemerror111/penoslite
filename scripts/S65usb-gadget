@@ -1,0 +1,21 @@
+#!/bin/sh
+# Xiangsu PenOS · 替换原 /etc/init.d/S65usb-gadget（由 /data/pre_run.sh 在 S60 时 bind mount 覆盖）
+# 原脚本 ADB_ENABLE=0 只建 mtp；这里开机即建 mtp+adb，避免 boot.sh 8 秒后再重建 gadget
+# 导致主机端 USB/ADB 失联（需要重插数据线才能恢复 adb）。
+cd /etc/usb/gadget || exit 0
+case "$1" in
+  start)
+    ./usb_gadget.sh -c "mtp adb" &
+    ;;
+  stop)
+    ./usb_gadget.sh -s
+    ;;
+  restart|reload)
+    ./usb_gadget.sh -s
+    sleep 1
+    ./usb_gadget.sh -c "mtp adb" &
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart|reload}"
+    ;;
+esac

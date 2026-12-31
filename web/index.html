@@ -1,0 +1,1707 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#eaf6ff">
+<title>PenOS Lite 0.13</title>
+<style>
+/* PenOS Lite web · Material Design 3 · sober theme */
+:root{
+  --primary:#6750A4; --on-primary:#FFFFFF; --primary-container:#EADDFF; --on-primary-container:#21005D;
+  --secondary-container:#E8DEF8; --on-secondary-container:#1D192B;
+  --surface:#FEF7FF; --surface-container:#F3EDF7; --surface-container-high:#ECE6F0;
+  --on-surface:#1D1B20; --on-surface-variant:#49454F; --outline:#79747E; --outline-variant:#CAC4D0;
+  --error:#B3261E; --ok:#146C2E; --radius:20px;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--surface);color:var(--on-surface);font-family:Roboto,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:var(--surface);position:sticky;top:0;z-index:10}
+.brand{font-size:20px;font-weight:600;letter-spacing:.2px;color:var(--on-surface)}
+.brand i{font-style:normal;color:var(--primary);font-weight:500;font-size:14px;margin-left:6px}
+.status{font-size:12px;color:var(--on-surface-variant);text-align:right;max-width:66%}
+.status b{color:var(--ok)}
+nav{display:flex;gap:8px;padding:4px 16px 12px;overflow-x:auto;background:var(--surface);position:sticky;top:62px;z-index:9;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:transparent;border:1px solid var(--outline-variant);color:var(--on-surface-variant);padding:8px 16px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s}
+nav button:hover{background:var(--surface-container)}
+nav button.active{background:var(--primary-container);color:var(--on-primary-container);border-color:transparent}
+main{padding:8px 16px 32px;max-width:820px;margin:0 auto}
+.card{background:var(--surface-container);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:inherit;border:0;border-radius:999px;padding:10px 20px;background:var(--secondary-container);color:var(--on-secondary-container);cursor:pointer;font-weight:500;font-size:14px;transition:box-shadow .15s,opacity .15s}
+button:hover{box-shadow:0 1px 4px rgba(0,0,0,.18)}
+button:active{opacity:.85}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--primary);color:var(--on-primary)}
+button.danger{background:#F9DEDC;color:var(--error)}
+button.ghost{background:transparent;color:var(--primary);border:1px solid var(--outline-variant)}
+button.small{padding:6px 14px;font-size:13px}
+.seg{display:flex;gap:6px;margin-bottom:10px;padding:4px;border-radius:12px;background:var(--surface-container-high)}
+.seg button{flex:1;border:0;background:transparent;color:var(--on-surface-variant);box-shadow:none;border-radius:8px}
+.seg button.active{background:var(--surface);color:var(--on-surface);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.item{display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--surface);border-radius:14px}
+.item .name{flex:1;min-width:0;word-break:break-all;font-size:14px}
+.item .meta{font-size:12px;color:var(--on-surface-variant);white-space:nowrap}
+.actions{display:flex;gap:6px;flex:0 0 auto}
+input[type=text],input[type=password],input[type=time],input[type=file],textarea,select{width:100%;background:var(--surface);color:var(--on-surface);border:1px solid var(--outline);border-radius:10px;padding:11px 12px;font:inherit}
+input[type=file]{padding:9px 10px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--primary);outline-offset:0;border-color:transparent}
+textarea{resize:vertical;min-height:92px}
+label{display:block;font-size:12.5px;color:var(--on-surface-variant);margin:12px 0 6px;font-weight:500}
+.hint{font-size:12px;color:var(--on-surface-variant);line-height:1.6}
+.answer{white-space:pre-wrap;background:var(--surface);border-radius:12px;padding:12px;margin-top:10px;min-height:44px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#313033;color:#F4EFF4;padding:12px 18px;border-radius:12px;font-size:13px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.toast.show{opacity:1}
+.progress{height:8px;background:var(--surface-container-high);border-radius:99px;overflow:hidden;margin-top:10px;display:none}
+.progress>div{height:100%;width:0;background:var(--primary);transition:width .12s}
+.slider-row{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;accent-color:var(--primary)}
+.off{display:none}
+#wallpaper-preview{width:100%;height:auto;display:block;margin-top:10px;border-radius:14px;background:var(--surface-container-high)}
+.store-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.store-status{font-size:12.5px;color:var(--on-surface-variant);margin-top:8px;min-height:18px}
+.store-item{display:flex;gap:12px;align-items:flex-start;padding:14px;background:var(--surface);border-radius:16px}
+.store-item .info{flex:1;min-width:0}
+.store-item .title{font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.store-item .tag{font-size:11px;color:var(--on-primary-container);background:var(--primary-container);border-radius:8px;padding:2px 8px;font-weight:500}
+.store-item .desc{font-size:12.5px;color:var(--on-surface-variant);line-height:1.55;margin-top:5px;word-break:break-word}
+.store-item .ver{font-size:12px;color:var(--on-surface-variant);margin-top:5px}
+.pomo-wrap{text-align:center;padding:8px 4px 4px}
+.pomo-mode{display:inline-block;font-size:12.5px;font-weight:600;padding:4px 14px;border-radius:999px;margin-bottom:8px}
+.pomo-mode.focus{color:var(--on-primary-container);background:var(--primary-container)}
+.pomo-mode.break{color:#0F5223;background:#C4EED0}
+.pomo-time{font-size:64px;font-weight:600;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0 10px;color:var(--primary)}
+.pomo-bar{height:10px;border-radius:99px;background:var(--surface-container-high);overflow:hidden}
+.pomo-bar>div{height:100%;width:0;border-radius:99px;background:var(--primary);transition:width .3s linear}
+.pomo-done{font-size:12px;color:var(--on-surface-variant);margin-top:9px}
+.net-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--on-surface-variant);background:var(--surface);padding:5px 12px;border-radius:999px}
+.term-out{background:#1D1B20;color:#EADDFF;padding:14px;border-radius:14px;font-size:12px;line-height:1.55;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin-top:10px;font-family:"SFMono-Regular",Consolas,monospace}
+@media (max-width:430px){
+  .item{flex-wrap:wrap}
+  .actions{margin-left:auto}
+  .pomo-time{font-size:54px}
+  .store-item{flex-wrap:wrap}
+  .store-item .actions{margin-left:auto}
+}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="brand">PenOS <i>Lite 0.13</i></div>
+  <div class="status" id="status">连接中…</div>
+</header>
+<nav>
+  <button data-tab="files" class="active">文件</button>
+  <button data-tab="play">播放</button>
+  <button data-tab="store">商店</button>
+  <button data-tab="ne">网易云</button>
+  <button data-tab="pomo">番茄钟</button>
+  <button data-tab="sched">日程</button>
+  <button data-tab="settings">设置</button>
+  <button data-tab="ai">AI</button>
+  <button data-tab="apps">应用</button>
+  <button data-tab="system">系统</button>
+  <button data-tab="term">终端</button>
+</nav>
+<main>
+  <section id="tab-files">
+    <div class="card">
+      <div class="seg">
+        <button id="dir-music" class="active">音乐</button>
+        <button id="dir-images">图片</button>
+        <button id="dir-books">书籍</button>
+      </div>
+      <div class="row">
+        <button class="primary" id="pick">选择并上传</button>
+        <button class="ghost" id="refresh-files">刷新</button>
+        <input type="file" id="upload" multiple style="display:none">
+      </div>
+      <div class="progress" id="upload-progress"><div></div></div>
+      <div class="hint" id="upload-hint" style="margin-top:8px">音乐支持 MP3 / WAV 播放；可批量上传。</div>
+      <div class="list" id="file-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-play" class="off">
+    <div class="card">
+      <div class="row">
+        <div class="name" id="play-name" style="flex:1">当前没有播放</div>
+        <button class="danger" id="stop-play">停止</button>
+      </div>
+      <div class="hint" style="margin-top:8px">音乐在词典笔上播放；在「文件 → 音乐」里点播放。</div>
+    </div>
+  </section>
+
+  <section id="tab-store" class="off">
+    <div class="card">
+      <div class="store-head">
+        <div>
+          <div style="font-weight:800;font-size:16px">应用商店</div>
+          <div class="hint" style="margin-top:2px">来自 Xiangsu 商店接口，安装包由笔端直接下载并校验 SHA-256。</div>
+        </div>
+        <button class="ghost small" id="store-refresh">刷新</button>
+      </div>
+      <div class="store-status" id="store-status">加载中…</div>
+      <div class="list" id="store-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-ne" class="off">
+    <div class="card">
+      <div class="store-head">
+        <div>
+          <div style="font-weight:800;font-size:16px">网易云音乐</div>
+          <div class="hint" style="margin-top:2px">免登录搜索，下载到笔端音乐库；VIP/版权歌曲会提示无法免登录播放。笔端「应用 → 网易云」可听热歌榜。</div>
+        </div>
+        <button class="ghost small" id="ne-pen-open">在笔端打开网易云</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="ne-q" placeholder="歌名 / 歌手" style="flex:1;min-width:150px">
+        <button class="primary" id="ne-search">搜索</button>
+      </div>
+      <div class="row" id="ne-history" style="margin-top:8px"></div>
+      <div class="store-status" id="ne-status"></div>
+      <div class="list" id="ne-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-pomo" class="off">
+    <div class="card">
+      <div class="pomo-wrap">
+        <div class="pomo-mode focus" id="pomo-mode">专注 · 25 分钟</div>
+        <div class="pomo-time" id="pomo-time">25:00</div>
+        <div class="pomo-bar"><div id="pomo-bar"></div></div>
+        <div class="pomo-done" id="pomo-done">已完成 0 个番茄</div>
+        <div class="row" style="justify-content:center;margin-top:16px">
+          <button class="primary" id="pomo-toggle">开始</button>
+          <button id="pomo-reset">重置</button>
+          <button id="pomo-switch">切到休息</button>
+        </div>
+        <div class="hint" style="margin-top:12px">计时与笔端「更多 → 番茄钟」同步；专注 25 分钟，休息 5 分钟。</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-sched" class="off">
+    <div class="card">
+      <div style="font-weight:800;font-size:16px">课程表</div>
+      <div class="hint" style="margin-top:4px">按星期显示，在笔端「应用 → 课程表」查看当天课程。</div>
+      <div class="row" style="margin-top:10px">
+        <select id="course-wd" style="flex:0 0 92px">
+          <option value="1">周一</option>
+          <option value="2">周二</option>
+          <option value="3">周三</option>
+          <option value="4">周四</option>
+          <option value="5">周五</option>
+          <option value="6">周六</option>
+          <option value="7">周日</option>
+        </select>
+        <input type="time" id="course-time" style="flex:0 0 120px">
+        <input type="text" id="course-title" placeholder="课程名，如 数学" style="flex:1;min-width:120px">
+        <button class="primary" id="course-add">添加</button>
+      </div>
+      <div class="list" id="course-list"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;font-size:16px">闹钟</div>
+      <div class="hint" style="margin-top:4px">每天到点响铃，笔端会亮屏提示并播放提示音。</div>
+      <div class="row" style="margin-top:10px">
+        <input type="time" id="alarm-time" style="flex:0 0 120px">
+        <input type="text" id="alarm-title" placeholder="闹钟名，如 起床" style="flex:1;min-width:120px">
+        <button class="primary" id="alarm-add">添加</button>
+      </div>
+      <div class="list" id="alarm-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="off">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <label style="margin:0">WiFi 网络</label>
+          <div class="net-badge" id="wifi-ip">未连接</div>
+        </div>
+        <button class="primary" id="wifi-open">在笔端打开 WiFi 设置</button>
+      </div>
+      <div class="hint" style="margin-top:8px">笔端 WiFi 页支持扫描、输入密码连接；这里可一键跳到笔端 WiFi 页面。</div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <label style="margin:0">天气</label>
+          <div class="net-badge" id="weather-text">加载中…</div>
+        </div>
+        <button class="ghost small" id="weather-refresh">刷新天气</button>
+      </div>
+    </div>
+    <div class="card">
+      <label>设备型号</label>
+      <div id="device-model" style="font-size:22px;font-weight:700">D2</div>
+    </div>
+    <div class="card">
+      <label>桌面壁纸（自动裁剪压缩为 560×170）</label>
+      <input type="file" id="wallpaper-file" accept="image/*">
+      <canvas id="wallpaper-preview" width="560" height="170"></canvas>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="wallpaper-set" disabled>设为壁纸</button>
+        <button class="ghost" id="wallpaper-clear">清除壁纸</button>
+      </div>
+      <div class="hint" id="wallpaper-hint" style="margin-top:6px">选择图片后会自动居中裁剪到 560×170，并压缩为 RGB565 上传。</div>
+    </div>
+    <div class="card">
+      <label>屏幕亮度（0-10）</label>
+      <div class="slider-row"><input type="range" id="brightness" min="0" max="10" step="1"><span id="brightness-val">10</span></div>
+      <label>音量（0-100）</label>
+      <div class="slider-row"><input type="range" id="volume" min="0" max="100" step="1"><span id="volume-val">80</span></div>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" id="save-settings">保存设置</button>
+        <button class="ghost" id="reload-status">刷新状态</button>
+      </div>
+      <div class="hint" id="settings-status" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <label>笔端 DeepSeek API Key（保存到词典笔）</label>
+      <input type="password" id="api-key-setting" placeholder="sk-..." autocomplete="off">
+      <label>笔端模型</label>
+      <select id="ai-model-setting">
+        <option value="deepseek-chat">deepseek-chat（快）</option>
+        <option value="deepseek-reasoner">deepseek-reasoner（推理）</option>
+      </select>
+      <div class="hint" style="margin-top:8px">保存后，笔端「更多 → AI」页会直接调用 DeepSeek；Key 同样保存在本机浏览器。</div>
+    </div>
+    <div class="card">
+      <label>笔屏 PIN（4 位数字，留空 = 不锁）</label>
+      <input type="password" id="pin-setting" inputmode="numeric" maxlength="4" placeholder="例如 1234" autocomplete="off">
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="pin-save">保存 PIN</button>
+        <button class="ghost" id="pin-clear">清除 PIN</button>
+      </div>
+      <div class="hint" style="margin-top:8px">设置后在笔端「设置 → 锁定」或网页「锁定笔屏」即可锁屏；锁屏时笔屏显示数字键盘，输入 4 位 PIN 自动解锁。</div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <label style="margin:0">长续航待机</label>
+          <div class="net-badge" id="standby-state">关闭</div>
+        </div>
+        <button id="standby-toggle">开启待机</button>
+      </div>
+      <div class="hint" style="margin-top:8px">开启后：息屏时自动关 FTP、暂停天气/温度刷新并降低刷新频率；双击亮屏或按电源键恢复。控制中心里也能开关。</div>
+    </div>
+    <div class="card">
+      <label>字体（支持 .ttf / .otf / .woff / .woff2，≤ 4MB）</label>
+      <div class="row">
+        <input type="file" id="font-file" accept=".ttf,.otf,.woff,.woff2">
+        <button class="primary" id="font-upload">生成并上传字体</button>
+        <button class="ghost" id="font-reset">恢复默认 Noto</button>
+      </div>
+      <div class="store-status" id="font-status">当前字体：Noto Sans SC（默认）</div>
+      <div class="hint" style="margin-top:8px">浏览器会用所选字体重新栅格化笔端字库（149 个 24px 界面字 + 约 2.14 万个 16px 汉字/标点）后上传，几秒到十几秒完成；只影响笔端界面文字。</div>
+    </div>
+    <div class="card">
+      <label>主页右侧「自定义」内容（最多约 40 字）</label>
+      <div class="row">
+        <input type="text" id="home-custom" maxlength="80" placeholder="比如：期中考试 12月20日 · 加油" style="flex:1;min-width:160px">
+        <button class="primary" id="home-custom-save">保存</button>
+      </div>
+      <div class="hint" style="margin-top:8px">显示在主页右侧下方区域（两行，自动换行）。</div>
+    </div>
+    <div class="card">
+      <label>自动息屏（秒，0 = 关闭；默认 10 秒，进入应用时不触发）</label>
+      <div class="row">
+        <input type="number" id="auto-off" min="0" max="600" step="1" value="10" style="width:120px">
+        <button class="primary" id="auto-off-save">保存</button>
+      </div>
+    </div>
+    <div class="card">
+      <label>主页时钟颜色</label>
+      <div class="row">
+        <input type="color" id="clock-color" value="#1d1b20" style="width:64px;height:40px;padding:2px">
+        <button class="primary" id="clock-color-save">保存</button>
+      </div>
+    </div>
+    <div class="card">
+      <label>OCL 表盘（.ocl，时钟/锁屏扩展，HTML/CSS/JS）</label>
+      <div class="row">
+        <input type="file" id="ocl-file" accept=".ocl">
+        <button class="primary" id="ocl-upload">上传并安装</button>
+      </div>
+      <div class="list" id="ocl-list"></div>
+      <div class="row" style="margin-top:10px">
+        <iframe id="ocl-preview" sandbox="allow-scripts allow-same-origin" style="width:560px;height:170px;border:1px solid var(--outline-variant);border-radius:12px;background:#fff;max-width:100%"></iframe>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="ocl-live-clock">实时设为时钟表盘（HTML 引擎）</button>
+        <button class="primary" id="ocl-live-lock">实时设为锁屏表盘（HTML 引擎）</button>
+        <button id="ocl-bake-clock">烘焙并设为时钟表盘</button>
+        <button id="ocl-bake-lock">烘焙并设为锁屏表盘</button>
+        <button class="ghost" id="ocl-deactivate-clock">取消时钟表盘</button>
+        <button class="ghost" id="ocl-deactivate-lock">取消锁屏表盘</button>
+      </div>
+      <div class="store-status" id="ocl-status">无表盘：默认样式</div>
+      <div class="hint" style="margin-top:8px">HTML 表盘（manifest engine=html）可点「实时设为…」由笔端内置引擎直接渲染；烘焙按钮把浏览器当前画面转成 560×170 RGB565 上传（兼容旧表盘）。详见 docs/ocl-spec.md。</div>
+    </div>
+  </section>
+
+  <section id="tab-ai" class="off">
+    <div class="card">
+      <label>API Key 在「设置」里填写</label>
+      <label>模式</label>
+      <select id="ai-mode">
+        <option value="word">查词 / 翻译</option>
+        <option value="explain">讲解 / 答疑</option>
+      </select>
+      <label>模型</label>
+      <select id="ai-model">
+        <option value="deepseek-chat">deepseek-chat（快）</option>
+        <option value="deepseek-reasoner">deepseek-reasoner（推理）</option>
+      </select>
+      <label>输入</label>
+      <textarea id="ai-input" placeholder="例如：apple，或输入一个句子/问题"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="ai-send">发送</button>
+        <button class="ghost" id="ai-clear">清空</button>
+        <button class="primary" id="ai-pen-send">发送到笔端</button>
+      </div>
+      <div class="hint" id="ai-hint" style="margin-top:8px">浏览器调用 api.deepseek.com；笔端「更多 → AI」由笔自己联网，API Key 在「设置」中保存。</div>
+      <div class="answer" id="ai-answer"></div>
+    </div>
+  </section>
+
+  <section id="tab-term" class="off">
+    <div class="card">
+      <label>笔端终端（root，单条命令最多 8 秒）</label>
+      <div class="row">
+        <input type="text" id="term-cmd" placeholder="输入 Linux 命令，如 ls /sys_data/panel" style="flex:1;min-width:160px">
+        <button class="primary" id="term-run">运行</button>
+      </div>
+      <div class="row" id="term-quick" style="margin-top:10px"></div>
+      <pre id="term-out" class="term-out">等待命令…</pre>
+    </div>
+  </section>
+
+  <section id="tab-apps" class="off">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <label style="margin:0">已安装应用</label>
+        <button class="ghost small" id="apps-refresh">刷新</button>
+      </div>
+      <div class="list" id="app-list"></div>
+      <div class="hint" style="margin-top:8px">可打开、卸载；卸载会删除 /sys_data/panel/apps/&lt;id&gt; 整个目录（包括 data）。</div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <label style="margin:0">安装包（media/packages）</label>
+        <button class="ghost small" id="pkg-refresh">刷新</button>
+      </div>
+      <div class="list" id="pkg-list"></div>
+      <div class="row" style="margin-top:10px">
+        <input type="file" id="pkg-file" accept=".ppk,.papp">
+        <button class="primary" id="pkg-upload">上传并安装</button>
+      </div>
+      <div class="store-status" id="pkg-status"></div>
+      <div class="hint" style="margin-top:8px">.papp 装完自动出现在应用页；.ppk 装到 ppk 目录。也可在“系统 → 安装扩展包”上传。</div>
+    </div>
+  </section>
+
+  <section id="tab-system" class="off">
+    <div class="card">
+      <div class="row">
+        <button class="primary" id="dict-start">打开查词（笔屏）</button>
+        <button id="dict-stop">退出查词</button>
+        <button class="danger" id="app-stop">关闭前台应用</button>
+      </div>
+      <div class="hint" style="margin-top:8px">复用已安装的 PenOS 词典 app：摄像头扫描 + 离线 OCR + 词条。摄像头和扫描键由该 app 处理。<br>查词中如卡在“没有识别到文字”界面，长按屏幕约 2.5 秒可强制返回桌面；也可用“关闭前台应用”。</div>
+    </div>
+    <div class="card">
+      <div class="row">
+        <button id="shot-save">保存截图到笔</button>
+        <button id="flash-toggle">手电筒：关</button>
+        <button id="reboot-penos">重启 PenOS</button>
+      </div>
+      <div class="hint" style="margin-top:8px">截图保存到笔端“图片”目录（BMP），可在“文件 → 图片”或文件管理器里查看/下载。</div>
+    </div>
+    <div class="card">
+      <label>安装扩展包（.ppk / .papp）</label>
+      <div class="row">
+        <input type="file" id="pack-file" accept=".ppk,.papp">
+        <button class="primary" id="pack-install">上传并安装</button>
+      </div>
+      <div class="store-status" id="pack-status"></div>
+      <div class="hint" style="margin-top:8px">.ppk 安装到 /sys_data/panel/ppk/&lt;id&gt;/&lt;version&gt;（可带 install.sh）；
+        .papp 按 Xiangsu 应用包安装到 apps 目录并自动刷新应用页。规范见 docs/ppk-spec.md。</div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <label style="margin:0">FTP 服务器</label>
+          <div class="net-badge" id="ftp-addr">未开启</div>
+        </div>
+        <button id="ftp-toggle">开启 FTP</button>
+      </div>
+      <div class="hint" style="margin-top:8px">匿名访问，无需账号密码；可上传/下载 音乐/图片/书籍。地址：ftp://&lt;笔IP&gt;:2121</div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <label style="margin:0">笔屏锁</label>
+          <div class="net-badge" id="lock-state">PIN 未设置</div>
+        </div>
+        <button id="lock-pen">锁定笔屏</button>
+      </div>
+      <div class="hint" style="margin-top:8px">先在「设置 → 笔屏 PIN」里设 4 位数字，再点“锁定笔屏”；也可以在笔端“设置 → 锁定”锁屏。</div>
+    </div>
+    <div class="card">
+      <label>推送消息到笔</label>
+      <div class="row">
+        <input type="text" id="push-text" maxlength="30" placeholder="比如：记得喝水 / 妈妈叫你" style="flex:1;min-width:140px">
+        <button class="primary" id="push-send">推送</button>
+      </div>
+      <div class="hint" style="margin-top:8px">推送后笔屏会亮屏并弹窗显示约 10 秒。</div>
+    </div>
+    <div class="card">
+      <button class="danger" id="restore-stock">彻底恢复原厂（删除钩子）</button>
+      <div class="hint" style="margin-top:8px">删除 /data/pre_run.sh 并重启；之后需要 ADB 重新安装才能回到 PenOS。</div>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast"></div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var toastEl = $('#toast');
+  var toastTimer = null;
+  function toast(msg, ms) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 2200);
+  }
+  function api(url, opts) {
+    return fetch(url, opts).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = JSON.parse(t); } catch (e) {}
+        if (!r.ok) throw new Error(d && d.error ? d.error : (t || ('HTTP ' + r.status)));
+        return d;
+      });
+    });
+  }
+  function fmtSize(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+  function fmtTime(sec) {
+    sec = Math.max(0, sec | 0);
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  var status = null;
+  var settingsDirty = false;
+  function applyStatus(s) {
+    status = s;
+    var ip = s.ip ? (s.ip + ':' + s.port) : '无 WiFi';
+    var extra = s.dict ? ' · 查词中' : '';
+    if (s.store_installing) extra += ' · 安装 ' + s.store_installing;
+    $('#status').innerHTML = '<b>●</b> ' + ip + extra;
+    $('#play-name').textContent = s.playing ? ('正在播放：' + (s.play || '')) : '当前没有播放';
+    if ($('#device-model')) $('#device-model').textContent = s.model || 'D2';
+    if ($('#wifi-ip')) $('#wifi-ip').textContent = s.ip ? ('已连接 · ' + s.ip) : '未连接 WiFi';
+    if (!settingsDirty) {
+      $('#brightness').value = s.brightness;
+      $('#brightness-val').textContent = s.brightness;
+      $('#volume').value = s.volume;
+      $('#volume-val').textContent = s.volume;
+    }
+    $('#dict-start').disabled = !!s.dict;
+    $('#dict-stop').disabled = !s.dict;
+    $('#stop-play').disabled = !s.playing;
+    $('#settings-status').textContent = '设备时间：' + (s.time || '') + (s.watchdog ? ' · 看门狗正常' : ' · 看门狗未打开') + ' · 温度 ' + (s.temp != null ? s.temp + '°C' : '--') + ' · 电量 ' + (s.battery >= 0 ? s.battery + '%' : '--');
+    var sbs = document.getElementById('standby-state');
+    if (sbs) sbs.textContent = s.standby ? '已开启' : '关闭';
+    var sbb = document.getElementById('standby-toggle');
+    if (sbb) sbb.textContent = s.standby ? '关闭待机' : '开启待机';
+    var ft = document.getElementById('ftp-toggle');
+    if (ft) ft.textContent = s.ftp ? '关闭 FTP' : '开启 FTP';
+    var fa = document.getElementById('ftp-addr');
+    if (fa) fa.textContent = s.ftp ? ('ftp://' + (s.ip || '') + ':2121') : '未开启';
+    var fb = document.getElementById('flash-toggle');
+    if (fb) fb.textContent = s.flash ? '手电筒：开' : '手电筒：关';
+    var cc = document.getElementById('clock-color');
+    if (cc && document.activeElement !== cc && s.clock_color) cc.value = '#' + s.clock_color;
+    var ao = document.getElementById('auto-off');
+    if (ao && document.activeElement !== ao && s.auto_off != null) ao.value = s.auto_off;
+    var hc = document.getElementById('home-custom');
+    if (hc && document.activeElement !== hc && s.home_custom != null) hc.value = s.home_custom;
+    var ls = document.getElementById('lock-state');
+    if (ls) ls.textContent = s.locked ? '已锁定' : (s.pin ? 'PIN 已设置' : 'PIN 未设置');
+    var lb = document.getElementById('lock-pen');
+    if (lb) lb.textContent = s.locked ? '已锁定' : '锁定笔屏';
+    // pomodoro
+    var mode = s.pomo_mode ? 1 : 0;
+    var total = mode ? 300 : 1500;
+    var rem = s.pomo_remaining == null ? total : s.pomo_remaining;
+    $('#pomo-time').textContent = fmtTime(rem);
+    var modeEl = $('#pomo-mode');
+    modeEl.textContent = mode ? '休息 · 5 分钟' : '专注 · 25 分钟';
+    modeEl.className = 'pomo-mode ' + (mode ? 'break' : 'focus');
+    $('#pomo-toggle').textContent = s.pomo_running ? '暂停' : '开始';
+    $('#pomo-switch').textContent = mode ? '切到专注' : '切到休息';
+    var done = Math.max(0, Math.min(total, total - rem));
+    $('#pomo-bar').style.width = Math.round(done / total * 100) + '%';
+    $('#pomo-done').textContent = '已完成 ' + (s.pomo_done || 0) + ' 个番茄';
+  }
+  function refreshStatus() {
+    return api('/api/status').then(applyStatus).catch(function () {
+      $('#status').textContent = '离线';
+    });
+  }
+  $('#reload-status').onclick = refreshStatus;
+
+  var loadFilesFn = null, loadStoreFn = null;
+  $$('nav button').forEach(function (b) {
+    b.onclick = function () {
+      $$('nav button').forEach(function (x) { x.classList.toggle('active', x === b); });
+      $$('main section').forEach(function (s) {
+        s.classList.toggle('off', s.id !== 'tab-' + b.dataset.tab);
+      });
+      if (b.dataset.tab === 'files' && loadFilesFn) loadFilesFn();
+      if (b.dataset.tab === 'store' && loadStoreFn) loadStoreFn(false);
+      if (b.dataset.tab === 'sched' && loadSchedule) loadSchedule();
+      if (b.dataset.tab === 'apps') { loadApps(); loadPkgs(); }
+      if (b.dataset.tab === 'settings') { settingsDirty = false; refreshStatus(); if (loadWeather) loadWeather(false); }
+    };
+  });
+
+  /* ---------- files ---------- */
+  var curDir = 'music';
+  function setDir(d) {
+    curDir = d;
+    $('#dir-music').classList.toggle('active', d === 'music');
+    $('#dir-images').classList.toggle('active', d === 'images');
+    $('#dir-books').classList.toggle('active', d === 'books');
+    var hint = $('#upload-hint');
+    if (hint) {
+      hint.textContent = d === 'music' ? '音乐支持 MP3 / WAV 播放；可批量上传。'
+        : d === 'images' ? '图片可在网页预览，也可保存到笔里。'
+        : 'TXT 书籍：浏览器自动把 GBK/UTF-8 转成 UTF-8 后上传，笔端「应用 → 阅读」打开。';
+    }
+    loadFiles();
+  }
+  $('#dir-music').onclick = function () { setDir('music'); };
+  $('#dir-images').onclick = function () { setDir('images'); };
+  $('#dir-books').onclick = function () { setDir('books'); };
+  $('#refresh-files').onclick = function () { loadFiles(); };
+  function mediaUrl(name, inline) {
+    return '/media?dir=' + curDir + '&name=' + encodeURIComponent(name) + (inline ? '&inline=1' : '');
+  }
+  function loadFiles() {
+    var list = $('#file-list');
+    list.textContent = '';
+    api('/api/files?dir=' + curDir).then(function (d) {
+      var files = d.files || [];
+      if (!files.length) {
+        list.textContent = curDir === 'music' ? '还没有音乐文件'
+          : curDir === 'images' ? '还没有图片文件'
+          : '还没有书籍，支持 UTF-8 / GBK 的 TXT';
+        return;
+      }
+      files.forEach(function (f) {
+        var row = document.createElement('div'); row.className = 'item';
+        var nm = document.createElement('div'); nm.className = 'name'; nm.textContent = f.name;
+        var mt = document.createElement('div'); mt.className = 'meta'; mt.textContent = fmtSize(f.size);
+        var actions = document.createElement('div'); actions.className = 'actions';
+        if (curDir === 'music') {
+          var doPlay = function () {
+            api('/api/play?dir=music&name=' + encodeURIComponent(f.name), { method: 'POST' })
+              .then(function () { toast('已开始播放'); refreshStatus(); })
+              .catch(function (e) { toast('播放失败：' + e.message, 3000); });
+          };
+          var play = document.createElement('button');
+          play.className = 'small primary'; play.textContent = '播放';
+          play.onclick = doPlay;
+          actions.appendChild(play);
+          nm.style.cursor = 'pointer';
+          nm.onclick = doPlay;
+        } else {
+          var prev = document.createElement('button');
+          prev.className = 'small'; prev.textContent = '预览';
+          prev.onclick = function () { window.open(mediaUrl(f.name, true), '_blank'); };
+          actions.appendChild(prev);
+        }
+        var dl = document.createElement('button');
+        dl.className = 'small'; dl.textContent = '下载';
+        dl.onclick = function () { window.location.href = mediaUrl(f.name, false); };
+        actions.appendChild(dl);
+        var del = document.createElement('button');
+        del.className = 'small danger'; del.textContent = '删除';
+        del.onclick = function () {
+          if (!confirm('删除 ' + f.name + ' ？')) return;
+          api('/api/delete?dir=' + curDir + '&name=' + encodeURIComponent(f.name), { method: 'POST' })
+            .then(function () { loadFiles(); refreshStatus(); })
+            .catch(function (e) { toast('删除失败：' + e.message, 3000); });
+        };
+        actions.appendChild(del);
+        row.appendChild(nm); row.appendChild(mt); row.appendChild(actions);
+        list.appendChild(row);
+      });
+    }).catch(function (e) {
+      list.textContent = '加载失败：' + e.message;
+    });
+  }
+  loadFilesFn = loadFiles;
+
+  $('#pick').onclick = function () { $('#upload').click(); };
+  $('#upload').onchange = function (e) {
+    var files = Array.prototype.slice.call(e.target.files);
+    e.target.value = '';
+    var bar = $('#upload-progress');
+    var inner = bar.querySelector('div');
+    var seq = Promise.resolve();
+    files.forEach(function (f) {
+      seq = seq.then(function () {
+        bar.style.display = 'block';
+        inner.style.width = '0%';
+        var prep = curDir === 'books' ? toUtf8File(f) : Promise.resolve(f);
+        return prep.then(function (file) {
+          return uploadOne(file, function (loaded, total) {
+            inner.style.width = Math.round(loaded / total * 100) + '%';
+          });
+        }).then(function () {
+          toast('已上传 ' + f.name);
+        }).catch(function (err) {
+          toast('上传失败 ' + f.name + '：' + err.message, 3500);
+          throw err;
+        });
+      });
+    });
+    seq.then(function () {
+      bar.style.display = 'none';
+      loadFiles();
+      refreshStatus();
+    }).catch(function () {
+      bar.style.display = 'none';
+      loadFiles();
+    });
+  };
+  function toUtf8File(f) {
+    if (!f.arrayBuffer) return Promise.resolve(f);
+    return f.arrayBuffer().then(function (buf) {
+      var text = null;
+      try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+      catch (e) {
+        try { text = new TextDecoder('gb18030').decode(buf); }
+        catch (e2) { text = new TextDecoder('utf-8').decode(buf); }
+      }
+      var name = f.name;
+      if (!/\.txt$/i.test(name)) name += '.txt';
+      try { return new File([text], name, { type: 'text/plain' }); }
+      catch (e3) {
+        var blob = new Blob([text], { type: 'text/plain' });
+        blob.name = name;
+        return blob;
+      }
+    });
+  }
+  function uploadOne(file, onprog) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/upload?dir=' + curDir + '&name=' + encodeURIComponent(file.name), true);
+      xhr.upload.onprogress = function (ev) {
+        if (ev.lengthComputable) onprog(ev.loaded, ev.total);
+      };
+      xhr.onload = function () {
+        if (xhr.status >= 200 && xhr.status < 300) resolve();
+        else reject(new Error(xhr.responseText || ('HTTP ' + xhr.status)));
+      };
+      xhr.onerror = function () { reject(new Error('网络错误')); };
+      xhr.send(file);
+    });
+  }
+
+  /* ---------- store ---------- */
+  var storeTimer = null, storeBusy = false;
+  function renderStore(d) {
+    var list = $('#store-list');
+    list.textContent = '';
+    var statusEl = $('#store-status');
+    if (d.loading) statusEl.textContent = '正在获取应用列表…';
+    else if (d.installing) statusEl.textContent = (d.status || '下载中') + ' ' + d.installing;
+    else if (d.status) statusEl.textContent = d.status;
+    else statusEl.textContent = '共 ' + ((d.apps || []).length) + ' 个应用';
+    (d.apps || []).forEach(function (a) {
+      var row = document.createElement('div'); row.className = 'store-item';
+      var info = document.createElement('div'); info.className = 'info';
+      var title = document.createElement('div'); title.className = 'title';
+      var nm = document.createElement('span'); nm.textContent = a.name || a.id;
+      title.appendChild(nm);
+      if (a.category) { var tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = a.category; title.appendChild(tg); }
+      if (a.minPanelVersion) { var tg2 = document.createElement('span'); tg2.className = 'tag'; tg2.textContent = '≥' + a.minPanelVersion; title.appendChild(tg2); }
+      var desc = document.createElement('div'); desc.className = 'desc'; desc.textContent = a.summary || '';
+      var ver = document.createElement('div'); ver.className = 'ver';
+      ver.textContent = 'v' + (a.version || '?') + ' · ' + fmtSize(a.size || 0) +
+        (a.installed ? (' · 已装 v' + a.installed) : ' · 未安装');
+      info.appendChild(title); info.appendChild(desc); info.appendChild(ver);
+      var actions = document.createElement('div'); actions.className = 'actions';
+      var upToDate = a.installed && a.installed === a.version;
+      var btn = document.createElement('button');
+      btn.className = 'small ' + (upToDate ? '' : 'primary');
+      if (a.installing) { btn.textContent = d.status || '下载中'; btn.disabled = true; }
+      else if (upToDate) { btn.textContent = '已安装'; btn.disabled = true; }
+      else if (a.installed) btn.textContent = '更新';
+      else btn.textContent = '安装';
+      btn.onclick = function () {
+        if (storeBusy) { toast('正在安装其他应用'); return; }
+        storeBusy = true;
+        api('/api/store/install?id=' + encodeURIComponent(a.id), { method: 'POST' })
+          .then(function () { toast('已开始安装：' + (a.name || a.id)); loadStore(false); })
+          .catch(function (e) { toast('安装失败：' + e.message, 3000); })
+          .then(function () { storeBusy = false; });
+      };
+      actions.appendChild(btn);
+      row.appendChild(info); row.appendChild(actions);
+      list.appendChild(row);
+    });
+  }
+  function scheduleStorePoll(d) {
+    if (storeTimer) { clearTimeout(storeTimer); storeTimer = null; }
+    if (d && (d.loading || d.installing)) {
+      storeTimer = setTimeout(function () { loadStore(false); }, 1000);
+    }
+  }
+  function loadStore(force) {
+    api('/api/store' + (force ? '?refresh=1' : '')).then(function (d) {
+      renderStore(d);
+      scheduleStorePoll(d);
+    }).catch(function (e) {
+      $('#store-status').textContent = '加载失败：' + e.message;
+      if (storeTimer) { clearTimeout(storeTimer); storeTimer = null; }
+      storeTimer = setTimeout(function () { loadStore(false); }, 2500);
+    });
+  }
+  loadStoreFn = loadStore;
+  $('#store-refresh').onclick = function () {
+    api('/api/store/refresh', { method: 'POST' }).then(function () {
+      toast('正在刷新应用列表');
+      loadStore(false);
+    }).catch(function (e) { toast('刷新失败：' + e.message, 3000); });
+  };
+
+  /* ---------- netease ---------- */
+  function neHistoryLoad() {
+    try { return JSON.parse(localStorage.getItem('ne_history') || '[]') || []; }
+    catch (e) { return []; }
+  }
+  function renderNeHistory() {
+    var box = $('#ne-history');
+    if (!box) return;
+    box.textContent = '';
+    var h = neHistoryLoad();
+    h.forEach(function (q) {
+      var b = document.createElement('button');
+      b.className = 'small ghost';
+      b.textContent = q;
+      b.onclick = function () { $('#ne-q').value = q; neSearch(); };
+      box.appendChild(b);
+    });
+  }
+  function neHistoryAdd(q) {
+    var h = neHistoryLoad().filter(function (x) { return x !== q; });
+    h.unshift(q);
+    h = h.slice(0, 8);
+    localStorage.setItem('ne_history', JSON.stringify(h));
+    renderNeHistory();
+  }
+  function neSearch() {
+    var q = $('#ne-q').value.trim();
+    if (!q) { toast('请输入歌名或歌手'); return; }
+    neHistoryAdd(q);
+    $('#ne-status').textContent = '搜索中…';
+    $('#ne-list').textContent = '';
+    api('/api/netease/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'q=' + encodeURIComponent(q)
+    }).then(function (d) {
+      var songs = d.songs || [];
+      $('#ne-status').textContent = songs.length ? ('共 ' + songs.length + ' 首') : '没有找到歌曲';
+      songs.forEach(function (s) {
+        var row = document.createElement('div'); row.className = 'store-item';
+        var info = document.createElement('div'); info.className = 'info';
+        var title = document.createElement('div'); title.className = 'title';
+        var nm = document.createElement('span'); nm.textContent = s.name || ('id ' + s.id);
+        title.appendChild(nm);
+        if (s.fee && s.fee > 0) {
+          var tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = 'VIP/付费';
+          title.appendChild(tg);
+        }
+        var desc = document.createElement('div'); desc.className = 'desc';
+        desc.textContent = s.artist || '';
+        info.appendChild(title); info.appendChild(desc);
+        var actions = document.createElement('div'); actions.className = 'actions';
+        var btn = document.createElement('button');
+        btn.className = 'small primary'; btn.textContent = '下载到笔端';
+        btn.onclick = function () {
+          btn.disabled = true; btn.textContent = '下载中…';
+          var label = (s.artist ? s.artist + ' - ' : '') + (s.name || ('ne_' + s.id));
+          api('/api/netease/download', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'id=' + encodeURIComponent(s.id) + '&name=' + encodeURIComponent(label)
+          }).then(function (r) {
+            toast('已下载到笔端音乐：' + (r.file || ''));
+            btn.textContent = '已下载';
+          }).catch(function (e) {
+            toast('下载失败：' + e.message, 3200);
+            btn.disabled = false; btn.textContent = '下载到笔端';
+          });
+        };
+        actions.appendChild(btn);
+        row.appendChild(info); row.appendChild(actions);
+        $('#ne-list').appendChild(row);
+      });
+    }).catch(function (e) {
+      $('#ne-status').textContent = '搜索失败：' + e.message;
+    });
+  }
+  $('#ne-search').onclick = neSearch;
+  $('#ne-pen-open').onclick = function () {
+    api('/api/ne/open', { method: 'POST' })
+      .then(function () { toast('已在笔端打开网易云'); refreshStatus(); })
+      .catch(function (e) { toast('打开失败：' + e.message, 3000); });
+  };
+  $('#ne-q').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') neSearch();
+  });
+
+  var weatherTimer = null;
+  function loadWeather(force) {
+    if (force) api('/api/weather/refresh', { method: 'POST' }).catch(function () {});
+    api('/api/weather').then(function (d) {
+      var el = $('#weather-text');
+      if (!el) return;
+      el.textContent = d.text ? d.text : (d.loading ? '加载中…' : '暂无天气');
+      if (!d.text && d.loading) {
+        clearTimeout(weatherTimer);
+        weatherTimer = setTimeout(function () { loadWeather(false); }, 1500);
+      }
+    }).catch(function () {});
+  }
+  var wbtn = $('#weather-refresh');
+  if (wbtn) wbtn.onclick = function () { loadWeather(true); };
+  var flashBtn = $('#flash-toggle');
+  if (flashBtn) flashBtn.onclick = function () {
+    api('/api/flash', { method: 'POST' })
+      .then(function (d) { toast(d.on ? '手电筒已开' : '手电筒已关'); refreshStatus(); })
+      .catch(function (e) { toast('操作失败：' + e.message, 3000); });
+  };
+  var ftpBtn = $('#ftp-toggle');
+  if (ftpBtn) ftpBtn.onclick = function () {
+    if (!status) { toast('状态未就绪'); return; }
+    var start = !status.ftp;
+    api('/api/ftp?action=' + (start ? 'start' : 'stop'), { method: 'POST' })
+      .then(function (d) { toast(d.on ? 'FTP 已开启' : 'FTP 已关闭'); refreshStatus(); })
+      .catch(function (e) { toast('操作失败：' + e.message, 3000); });
+  };
+  var pinSave = $('#pin-save');
+  if (pinSave) pinSave.onclick = function () {
+    var v = ($('#pin-setting').value || '').trim();
+    if (!/^\d{4}$/.test(v)) { toast('PIN 需要 4 位数字'); return; }
+    api('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'pin=' + encodeURIComponent(v)
+    }).then(function () { toast('笔屏 PIN 已保存'); refreshStatus(); })
+      .catch(function (e) { toast('保存失败：' + e.message, 3000); });
+  };
+  var pinClear = $('#pin-clear');
+  if (pinClear) pinClear.onclick = function () {
+    api('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'pin='
+    }).then(function () { toast('笔屏 PIN 已清除'); $('#pin-setting').value = ''; refreshStatus(); })
+      .catch(function (e) { toast('清除失败：' + e.message, 3000); });
+  };
+  var sbBtn = $('#standby-toggle');
+  if (sbBtn) sbBtn.onclick = function () {
+    if (!status) { toast('状态未就绪'); return; }
+    var on = !status.standby;
+    api('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'standby=' + (on ? 1 : 0)
+    }).then(function () { toast(on ? '待机模式已开启' : '待机模式已关闭'); refreshStatus(); })
+      .catch(function (e) { toast('操作失败：' + e.message, 3000); });
+  };
+  var lockPen = $('#lock-pen');
+  if (lockPen) lockPen.onclick = function () {
+    api('/api/lock?action=lock', { method: 'POST' })
+      .then(function () { toast('笔屏已锁定'); refreshStatus(); })
+      .catch(function (e) { toast('锁定失败：' + e.message, 3000); });
+  };
+  var pushSend = $('#push-send');
+  if (pushSend) pushSend.onclick = function () {
+    var t = ($('#push-text').value || '').trim();
+    if (!t) { toast('请输入推送内容'); return; }
+    api('/api/push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'text=' + encodeURIComponent(t)
+    }).then(function () { toast('已推送到笔端'); $('#push-text').value = ''; refreshStatus(); })
+      .catch(function (e) { toast('推送失败：' + e.message, 3000); });
+  };
+  var shotBtn = $('#shot-save');
+  if (shotBtn) shotBtn.onclick = function () {
+    api('/api/screenshot', { method: 'POST' })
+      .then(function (d) { toast('已保存到笔端图片：' + (d.file || ''), 3000); refreshStatus(); })
+      .catch(function (e) { toast('截图失败：' + e.message, 3000); });
+  };
+
+  /* ---------- pomodoro ---------- */
+  function pomoAction(q) {
+    api('/api/pomodoro?' + q, { method: 'POST' })
+      .then(function () { refreshStatus(); })
+      .catch(function (e) { toast('操作失败：' + e.message, 3000); });
+  }
+  $('#pomo-toggle').onclick = function () {
+    if (!status) { toast('状态未就绪'); return; }
+    pomoAction(status.pomo_running ? 'action=pause' : 'action=start');
+  };
+  $('#pomo-reset').onclick = function () { pomoAction('action=reset'); };
+  $('#pomo-switch').onclick = function () {
+    var mode = status && status.pomo_mode ? 0 : 1;
+    pomoAction('action=mode&mode=' + mode);
+  };
+
+  /* ---------- schedule ---------- */
+  var WD = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+  function loadSchedule() {
+    api('/api/schedule').then(function (d) {
+      var cl = $('#course-list');
+      cl.textContent = '';
+      var cs = d.courses || [];
+      if (!cs.length) cl.textContent = '还没有课程';
+      cs.forEach(function (c, i) {
+        var row = document.createElement('div'); row.className = 'item';
+        var nm = document.createElement('div'); nm.className = 'name';
+        nm.textContent = (WD[c.weekday] || ('周' + c.weekday)) + ' ' + c.time + ' ' + c.title;
+        var act = document.createElement('div'); act.className = 'actions';
+        var del = document.createElement('button');
+        del.className = 'small danger'; del.textContent = '删除';
+        del.onclick = function () {
+          api('/api/schedule', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'action=del_course&index=' + i
+          }).then(loadSchedule).catch(function (e) { toast('删除失败：' + e.message, 3000); });
+        };
+        act.appendChild(del);
+        row.appendChild(nm); row.appendChild(act);
+        cl.appendChild(row);
+      });
+      var al = $('#alarm-list');
+      al.textContent = '';
+      var as = d.alarms || [];
+      if (!as.length) al.textContent = '还没有闹钟';
+      as.forEach(function (a, i) {
+        var row = document.createElement('div'); row.className = 'item';
+        var nm = document.createElement('div'); nm.className = 'name';
+        nm.textContent = a.time + ' ' + a.title;
+        var act = document.createElement('div'); act.className = 'actions';
+        var tg = document.createElement('button');
+        tg.className = 'small' + (a.enabled ? ' primary' : '');
+        tg.textContent = a.enabled ? '已开启' : '已关闭';
+        tg.onclick = function () {
+          api('/api/schedule', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'action=toggle_alarm&index=' + i
+          }).then(loadSchedule).catch(function (e) { toast('操作失败：' + e.message, 3000); });
+        };
+        var del = document.createElement('button');
+        del.className = 'small danger'; del.textContent = '删除';
+        del.onclick = function () {
+          api('/api/schedule', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'action=del_alarm&index=' + i
+          }).then(loadSchedule).catch(function (e) { toast('删除失败：' + e.message, 3000); });
+        };
+        act.appendChild(tg); act.appendChild(del);
+        row.appendChild(nm); row.appendChild(act);
+        al.appendChild(row);
+      });
+    }).catch(function (e) { toast('加载日程失败：' + e.message, 3000); });
+  }
+  $('#course-add').onclick = function () {
+    var wd = $('#course-wd').value, tm = $('#course-time').value, title = $('#course-title').value.trim();
+    if (!tm || !title) { toast('请填写时间和课程名'); return; }
+    api('/api/schedule', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'action=add_course&weekday=' + encodeURIComponent(wd) +
+            '&time=' + encodeURIComponent(tm) + '&title=' + encodeURIComponent(title)
+    }).then(function () {
+      $('#course-title').value = '';
+      loadSchedule();
+      toast('已添加课程');
+    }).catch(function (e) { toast('添加失败：' + e.message, 3000); });
+  };
+  $('#alarm-add').onclick = function () {
+    var tm = $('#alarm-time').value, title = $('#alarm-title').value.trim();
+    if (!tm || !title) { toast('请填写时间和闹钟名'); return; }
+    api('/api/schedule', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'action=add_alarm&time=' + encodeURIComponent(tm) +
+            '&title=' + encodeURIComponent(title)
+    }).then(function () {
+      $('#alarm-title').value = '';
+      loadSchedule();
+      toast('已添加闹钟');
+    }).catch(function (e) { toast('添加失败：' + e.message, 3000); });
+  };
+
+  /* ---------- settings ---------- */
+  $('#wifi-open').onclick = function () {
+    api('/api/wifi/open', { method: 'POST' })
+      .then(function () { toast('已在笔端打开 WiFi 设置'); refreshStatus(); })
+      .catch(function (e) { toast('打开失败：' + e.message, 3000); });
+  };
+  $('#brightness').oninput = function () { settingsDirty = true; $('#brightness-val').textContent = $('#brightness').value; };
+  $('#volume').oninput = function () { settingsDirty = true; $('#volume-val').textContent = $('#volume').value; };
+  $('#save-settings').onclick = function () {
+    var keyEl = $('#api-key-setting');
+    var modelEl = $('#ai-model-setting');
+    var key = keyEl ? keyEl.value.trim() : '';
+    var model = modelEl ? modelEl.value : 'deepseek-chat';
+    localStorage.setItem('ds_key', key);
+    localStorage.setItem('ds_model', model);
+    var body = 'brightness=' + encodeURIComponent($('#brightness').value) +
+               '&volume=' + encodeURIComponent($('#volume').value) +
+               '&ai_key=' + encodeURIComponent(key) +
+               '&ai_model=' + encodeURIComponent(model);
+    api('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body
+    }).then(function () { settingsDirty = false; toast('设置已保存（含笔端 API Key）'); refreshStatus(); })
+      .catch(function (e) { toast('保存失败：' + e.message, 3000); });
+  };
+
+  /* ---------- wallpaper ---------- */
+  var wpCanvas = document.getElementById('wallpaper-preview');
+  var wpCtx = wpCanvas ? wpCanvas.getContext('2d') : null;
+  var wpImage = null;
+  var wpSetBtn = document.getElementById('wallpaper-set');
+  var wpFile = document.getElementById('wallpaper-file');
+  var wpClear = document.getElementById('wallpaper-clear');
+  function wpDrawCover(img) {
+    var W = wpCanvas.width, H = wpCanvas.height;
+    wpCtx.fillStyle = '#eaf6ff';
+    wpCtx.fillRect(0, 0, W, H);
+    var s = Math.max(W / img.width, H / img.height);
+    var dw = img.width * s, dh = img.height * s;
+    wpCtx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  }
+  if (wpFile) wpFile.onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function () {
+      wpImage = img;
+      if (wpCtx) wpDrawCover(img);
+      if (wpSetBtn) wpSetBtn.disabled = false;
+      URL.revokeObjectURL(url);
+      toast('壁纸预览已生成');
+    };
+    img.onerror = function () {
+      toast('图片读取失败', 2500);
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  };
+  if (wpSetBtn) wpSetBtn.onclick = function () {
+    if (!wpImage || !wpCtx) { toast('先选择一张图片'); return; }
+    var W = wpCanvas.width, H = wpCanvas.height;
+    var data = wpCtx.getImageData(0, 0, W, H).data;
+    var buf = new Uint8Array(W * H * 2);
+    for (var i = 0, p = 0; i < W * H; i++, p += 4) {
+      var r = data[p], g = data[p + 1], b = data[p + 2];
+      var c = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3);
+      buf[i * 2] = c & 0xff;
+      buf[i * 2 + 1] = (c >> 8) & 0xff;
+    }
+    fetch('/api/wallpaper', { method: 'POST', body: buf }).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error(t || ('HTTP ' + r.status));
+        return t;
+      });
+    }).then(function () {
+      toast('壁纸已设置（已自动压缩）');
+    }).catch(function (e) {
+      toast('设置壁纸失败：' + e.message, 3000);
+    });
+  };
+  if (wpClear) wpClear.onclick = function () {
+    fetch('/api/wallpaper?clear=1', { method: 'POST' }).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error(t || ('HTTP ' + r.status));
+        return t;
+      });
+    }).then(function () {
+      toast('壁纸已清除');
+    }).catch(function (e) {
+      toast('清除失败：' + e.message, 3000);
+    });
+  };
+
+  $('#stop-play').onclick = function () {
+    api('/api/stop', { method: 'POST' })
+      .then(function () { toast('已停止'); refreshStatus(); })
+      .catch(function (e) { toast('失败：' + e.message, 3000); });
+  };
+
+  /* ---------- AI ---------- */
+  var keyInput = $('#api-key-setting');
+  keyInput.value = localStorage.getItem('ds_key') || '';
+  var modelInput = $('#ai-model-setting');
+  if (modelInput) modelInput.value = localStorage.getItem('ds_model') || 'deepseek-chat';
+  keyInput.onchange = function () { localStorage.setItem('ds_key', keyInput.value.trim()); };
+  $('#ai-clear').onclick = function () { $('#ai-input').value = ''; $('#ai-answer').textContent = ''; };
+  $('#ai-send').onclick = function () {
+    var key = (keyInput ? keyInput.value.trim() : '') || localStorage.getItem('ds_key') || '';
+    if (!key) { toast('请先在「设置」中填写 DeepSeek API Key'); return; }
+    localStorage.setItem('ds_key', key);
+    var input = $('#ai-input').value.trim();
+    if (!input) { toast('请输入内容'); return; }
+    var mode = $('#ai-mode').value;
+    var model = $('#ai-model').value;
+    var sys = mode === 'word'
+      ? '你是一个词典与学习助手。用户输入单词、短语或句子时，请给出音标（英文）、词性、中文释义、常见搭配和例句；如果是句子，请给出翻译和重点词汇。回答要简洁、准确、用中文。'
+      : '你是一个耐心的老师。请用中文清晰讲解用户输入的问题或题目，先给出结论，再给出步骤和易错点；不要编造。';
+    var btn = $('#ai-send');
+    var ans = $('#ai-answer');
+    btn.disabled = true; btn.textContent = '思考中…';
+    ans.textContent = '';
+    fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + key
+      },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          { role: 'system', content: sys },
+          { role: 'user', content: input }
+        ],
+        stream: false
+      })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = JSON.parse(t); } catch (e) {}
+        if (!r.ok) throw new Error((d && d.error && d.error.message) || t || ('HTTP ' + r.status));
+        var msg = d && d.choices && d.choices[0] && d.choices[0].message;
+        ans.textContent = (msg && (msg.content || msg.reasoning_content)) || '(无内容)';
+      });
+    }).catch(function (e) {
+      ans.textContent = '请求失败：' + e.message;
+    }).then(function () {
+      btn.disabled = false; btn.textContent = '发送';
+    });
+  };
+  $('#ai-pen-send').onclick = function () {
+    var input = $('#ai-input').value.trim();
+    if (!input) { toast('请先输入内容'); return; }
+    var btn = this;
+    btn.disabled = true;
+    api('/api/ai/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'text=' + encodeURIComponent(input)
+    }).then(function () {
+      toast('已发送到笔端 AI');
+    }).catch(function (e) {
+      toast('发送失败：' + e.message, 3000);
+    }).then(function () {
+      btn.disabled = false;
+    });
+  };
+
+  /* ---------- system ---------- */
+  $('#dict-start').onclick = function () {
+    api('/api/dict/start', { method: 'POST' })
+      .then(function () { toast('已在笔屏打开查词'); refreshStatus(); })
+      .catch(function (e) { toast('打开失败：' + e.message, 3000); });
+  };
+  $('#dict-stop').onclick = function () {
+    api('/api/dict/stop', { method: 'POST' })
+      .then(function () { toast('已退出查词'); refreshStatus(); })
+      .catch(function (e) { toast('失败：' + e.message, 3000); });
+  };
+  $('#app-stop').onclick = function () {
+    api('/api/app/stop', { method: 'POST' })
+      .then(function () { toast('已关闭前台应用'); refreshStatus(); })
+      .catch(function (e) { toast('失败：' + e.message, 3000); });
+  };
+  function rebootAction(url, msg) {
+    if (!confirm(msg)) return;
+    api(url, { method: 'POST' })
+      .then(function () { toast('正在重启…', 5000); })
+      .catch(function (e) { toast('失败：' + e.message, 3000); });
+  }
+  $('#reboot-penos').onclick = function () {
+    rebootAction('/api/mode?value=reboot', '重启 PenOS？');
+  };
+  $('#restore-stock').onclick = function () {
+    rebootAction('/api/mode?value=restore',
+      '将删除 /data/pre_run.sh 并重启，之后永久进入原厂系统。需要 ADB 才能重新安装 PenOS。确定？');
+  };
+
+  /* ---------- terminal ---------- */
+  function termRun(cmdText) {
+    var inp = $('#term-cmd');
+    var out = $('#term-out');
+    var cmd = (cmdText !== undefined ? cmdText : inp.value).trim();
+    if (!cmd) { toast('请输入命令'); return; }
+    if (inp) inp.value = cmd;
+    if (out) out.textContent = '运行中…';
+    api('/api/term', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'cmd=' + encodeURIComponent(cmd)
+    }).then(function (d) {
+      if (out) out.textContent = (d.out && d.out.length ? d.out : '(无输出)');
+    }).catch(function (e) {
+      if (out) out.textContent = '错误：' + e.message;
+    });
+  }
+  var termRunBtn = $('#term-run');
+  if (termRunBtn) termRunBtn.onclick = function () { termRun(); };
+  var termInput = $('#term-cmd');
+  if (termInput) termInput.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') termRun();
+  });
+  var termQuick = $('#term-quick');
+  if (termQuick) {
+    ['ls /sys_data/panel', 'df -h', 'cat /proc/meminfo', 'ps', 'ifconfig wlan0',
+     'tail -20 /sys_data/panel/logs/panel.log'].forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'small ghost';
+      b.textContent = c;
+      b.onclick = function () { termRun(c); };
+      termQuick.appendChild(b);
+    });
+  }
+
+  /* ---------- ppk / papp install ---------- */
+  function pollPack(n) {
+    api('/api/pack/status').then(function (d) {
+      var st = $('#pack-status');
+      if (st && d.status) st.textContent = d.status;
+      else if (st && !d.busy) st.textContent = '完成';
+      refreshStatus();
+      if (d.busy && n < 80) setTimeout(function () { pollPack(n + 1); }, 500);
+    }).catch(function () {
+      if (n < 80) setTimeout(function () { pollPack(n + 1); }, 500);
+    });
+  }
+  var packBtn = $('#pack-install');
+  if (packBtn) packBtn.onclick = function () {
+    var f = $('#pack-file').files[0];
+    var st = $('#pack-status');
+    if (!f) { toast('请先选择 .ppk 或 .papp 文件'); return; }
+    if (!/\.(ppk|papp)$/i.test(f.name)) { toast('只支持 .ppk / .papp'); return; }
+    if (st) st.textContent = '上传中…';
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/upload?dir=packages&name=' + encodeURIComponent(f.name), true);
+    xhr.onload = function () {
+      if (xhr.status !== 200) {
+        if (st) st.textContent = '上传失败：' + xhr.responseText;
+        return;
+      }
+      if (st) st.textContent = '安装中…';
+      api('/api/pack/install?name=' + encodeURIComponent(f.name), { method: 'POST' })
+        .then(function () { pollPack(0); })
+        .catch(function (e) { if (st) st.textContent = '安装失败：' + e.message; });
+    };
+    xhr.onerror = function () { if (st) st.textContent = '上传失败'; };
+    xhr.send(f);
+  };
+
+  /* ---------- app manager ---------- */
+  function fmtKb(n) {
+    return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  }
+  function loadApps() {
+    var box = $('#app-list');
+    if (!box) return;
+    box.textContent = '加载中…';
+    api('/api/apps').then(function (d) {
+      box.textContent = '';
+      var apps = d.apps || [];
+      if (!apps.length) { box.textContent = '没有已安装应用'; return; }
+      apps.forEach(function (a) {
+        var row = document.createElement('div'); row.className = 'item';
+        var nm = document.createElement('div'); nm.className = 'name';
+        nm.textContent = (a.name || a.id) + '  ' + a.id + ' v' + (a.version || '?');
+        var meta = document.createElement('div'); meta.className = 'meta';
+        meta.textContent = fmtKb(a.size || 0) + (a.running ? ' · 运行中' : '');
+        var act = document.createElement('div'); act.className = 'actions';
+        var open = document.createElement('button'); open.className = 'small primary'; open.textContent = '打开';
+        open.onclick = function () {
+          api('/api/app/launch?id=' + encodeURIComponent(a.id), { method: 'POST' })
+            .then(function () { toast('已在笔端打开 ' + (a.name || a.id)); refreshStatus(); })
+            .catch(function (e) { toast('打开失败：' + e.message, 3000); });
+        };
+        var del = document.createElement('button'); del.className = 'small danger'; del.textContent = '卸载';
+        del.onclick = function () {
+          if (!confirm('卸载 ' + (a.name || a.id) + '？')) return;
+          api('/api/app/uninstall?id=' + encodeURIComponent(a.id), { method: 'POST' })
+            .then(function () { toast('已卸载 ' + (a.name || a.id)); loadApps(); refreshStatus(); })
+            .catch(function (e) { toast('卸载失败：' + e.message, 3000); });
+        };
+        act.appendChild(open); act.appendChild(del);
+        row.appendChild(nm); row.appendChild(meta); row.appendChild(act);
+        box.appendChild(row);
+      });
+    }).catch(function (e) { box.textContent = '加载失败：' + e.message; });
+  }
+  function loadPkgs() {
+    var box = $('#pkg-list');
+    if (!box) return;
+    box.textContent = '加载中…';
+    api('/api/files?dir=packages').then(function (d) {
+      box.textContent = '';
+      var files = d.files || [];
+      if (!files.length) { box.textContent = '还没有安装包'; return; }
+      files.forEach(function (f) {
+        var row = document.createElement('div'); row.className = 'item';
+        var nm = document.createElement('div'); nm.className = 'name'; nm.textContent = f.name;
+        var meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = fmtKb(f.size || 0);
+        var act = document.createElement('div'); act.className = 'actions';
+        var ins = document.createElement('button'); ins.className = 'small primary'; ins.textContent = '安装';
+        ins.onclick = function () {
+          var st = $('#pkg-status'); if (st) st.textContent = '安装中…';
+          api('/api/pack/install?name=' + encodeURIComponent(f.name), { method: 'POST' })
+            .then(function () { pollPkg(0); })
+            .catch(function (e) { if (st) st.textContent = '安装失败：' + e.message; });
+        };
+        act.appendChild(ins);
+        row.appendChild(nm); row.appendChild(meta); row.appendChild(act);
+        box.appendChild(row);
+      });
+    }).catch(function (e) { box.textContent = '加载失败：' + e.message; });
+  }
+  function pollPkg(n) {
+    api('/api/pack/status').then(function (d) {
+      var st = $('#pkg-status');
+      if (st && d.status) st.textContent = d.status;
+      refreshStatus();
+      if (d.busy && n < 80) { setTimeout(function () { pollPkg(n + 1); }, 500); return; }
+      loadApps();
+      if (st && !d.status) st.textContent = '完成';
+    }).catch(function () { if (n < 80) setTimeout(function () { pollPkg(n + 1); }, 500); });
+  }
+  var appsRefresh = $('#apps-refresh');
+  if (appsRefresh) appsRefresh.onclick = loadApps;
+  var pkgRefresh = $('#pkg-refresh');
+  if (pkgRefresh) pkgRefresh.onclick = loadPkgs;
+  var pkgBtn = $('#pkg-upload');
+  if (pkgBtn) pkgBtn.onclick = function () {
+    var f = $('#pkg-file').files[0];
+    var st = $('#pkg-status');
+    if (!f) { toast('请先选择 .ppk 或 .papp 文件'); return; }
+    if (!/\.(ppk|papp)$/i.test(f.name)) { toast('只支持 .ppk / .papp'); return; }
+    if (st) st.textContent = '上传中…';
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/upload?dir=packages&name=' + encodeURIComponent(f.name), true);
+    xhr.onload = function () {
+      if (xhr.status !== 200) { if (st) st.textContent = '上传失败：' + xhr.responseText; return; }
+      if (st) st.textContent = '安装中…';
+      api('/api/pack/install?name=' + encodeURIComponent(f.name), { method: 'POST' })
+        .then(function () { pollPkg(0); })
+        .catch(function (e) { if (st) st.textContent = '安装失败：' + e.message; });
+    };
+    xhr.onerror = function () { if (st) st.textContent = '上传失败'; };
+    xhr.send(f);
+  };
+
+  /* ---------- custom font upload (browser rasterizer -> PNF1) ---------- */
+  var FONT_CN_CHARS = "应用查词音乐设置文件原厂重启亮度量返回手机网页到确定取消壁纸?型号相机WiFi上一首下播放停止关闭中已没有游戏贪吃蛇井字棋重新开始得分结束你输赢平局计算器单词卡B站更多AI输入发送清空问题商店刷新安装更载失败完成番茄钟专注册休息暂停易云阅读课程表电筒猜大小石头剪刀布打地鼠终端管理册翻页钟普通式字体";
+  function buildFontBin(kind, cps, cellCanvas, cell, size, weight) {
+    // PNF1 anti-aliased: cn24 = 4B cp + 576B (24x24 8-bit alpha); cjk16 = 4B cp + 128B (16x16 4-bit alpha, high nibble even x)
+    var rec = kind === 'cn24' ? 580 : 132;
+    var buf = new ArrayBuffer(12 + cps.length * rec);
+    var dv = new DataView(buf);
+    dv.setUint8(0, 0x50); dv.setUint8(1, 0x4E); dv.setUint8(2, 0x46); dv.setUint8(3, 0x31);
+    dv.setUint32(4, kind === 'cn24' ? 1 : 2, true);
+    dv.setUint32(8, cps.length, true);
+    var off = 12;
+    if (kind === 'cn24') {
+      var c = cellCanvas; c.width = cell; c.height = cell;
+      var ctx = c.getContext('2d', { willReadFrequently: true });
+      for (var i = 0; i < cps.length; i++) {
+        ctx.clearRect(0, 0, cell, cell);
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = weight + ' ' + size + 'px "PenFont"';
+        ctx.fillText(String.fromCodePoint(cps[i]), cell / 2, cell / 2);
+        var d = ctx.getImageData(0, 0, cell, cell).data;
+        dv.setUint32(off, cps[i], true);
+        for (var p = 0; p < 576; p++) dv.setUint8(off + 4 + p, d[p * 4 + 3]);
+        off += rec;
+      }
+    } else {
+      var big = cellCanvas; big.width = 256; big.height = 256;
+      var bctx = big.getContext('2d', { willReadFrequently: true });
+      for (var base = 0; base < cps.length; base += 256) {
+        var n = Math.min(256, cps.length - base);
+        bctx.clearRect(0, 0, 256, 256);
+        bctx.fillStyle = '#fff';
+        bctx.textAlign = 'center';
+        bctx.textBaseline = 'middle';
+        bctx.font = weight + ' ' + size + 'px "PenFont"';
+        for (var j = 0; j < n; j++) {
+          var cx = (j % 16) * 16 + 8, cy = Math.floor(j / 16) * 16 + 8;
+          bctx.fillText(String.fromCodePoint(cps[base + j]), cx, cy);
+        }
+        var img = bctx.getImageData(0, 0, 256, 256).data;
+        for (var j2 = 0; j2 < n; j2++) {
+          dv.setUint32(off, cps[base + j2], true);
+          off += 4;
+          var ox = (j2 % 16) * 16, oy = Math.floor(j2 / 16) * 16;
+          for (var y2 = 0; y2 < 16; y2++) {
+            for (var x2 = 0; x2 < 16; x2 += 2) {
+              var a0 = img[((oy + y2) * 256 + (ox + x2)) * 4 + 3] >> 4;
+              var a1 = img[((oy + y2) * 256 + (ox + x2 + 1)) * 4 + 3] >> 4;
+              dv.setUint8(off++, (a0 << 4) | a1);
+            }
+          }
+        }
+      }
+    }
+    return buf;
+  }
+  function uploadFontTable(kind, buf) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/font?kind=' + kind, true);
+      xhr.onload = function () {
+        if (xhr.status === 200) resolve();
+        else reject(new Error(xhr.responseText || ('HTTP ' + xhr.status)));
+      };
+      xhr.onerror = function () { reject(new Error('网络错误')); };
+      xhr.send(buf);
+    });
+  }
+  var fontBtn = $('#font-upload');
+  if (fontBtn) fontBtn.onclick = async function () {
+    var f = $('#font-file').files[0];
+    var st = $('#font-status');
+    if (!f) { toast('请先选择字体文件'); return; }
+    if (f.size > 4 * 1024 * 1024) { toast('字体文件不能超过 4MB'); return; }
+    try {
+      if (st) st.textContent = '加载字体文件…';
+      var data = await f.arrayBuffer();
+      var face = new FontFace('PenFont', data);
+      await face.load();
+      document.fonts.add(face);
+      if (st) st.textContent = '生成 24px 界面字库…';
+      var cnSet = {};
+      var cnCps = [];
+      for (var ch of FONT_CN_CHARS) {
+        var cp = ch.codePointAt(0);
+        if (!cnSet[cp]) { cnSet[cp] = 1; cnCps.push(cp); }
+      }
+      var cvs = document.createElement('canvas');
+      var cnBuf = buildFontBin('cn24', cnCps, cvs, 24, 22, 600);
+      await uploadFontTable('cn24', cnBuf);
+      if (st) st.textContent = '生成 16px 汉字字库（约 2.1 万字）…';
+      var cps = [];
+      for (var r = 0; r < 5; r++) {
+        var lo = [0x00B7, 0x2000, 0x3000, 0x4E00, 0xFF00][r];
+        var hi = [0x00B7, 0x206F, 0x303F, 0x9FFF, 0xFFEF][r];
+        for (var c2 = lo; c2 <= hi; c2++) cps.push(c2);
+      }
+      await new Promise(function (r2) { setTimeout(r2, 30); });
+      var cjkBuf = buildFontBin('cjk16', cps, cvs, 16, 15, 400);
+      await uploadFontTable('cjk16', cjkBuf);
+      if (st) st.textContent = '已应用自定义字体（' + f.name + '）';
+      toast('字体已上传并应用');
+      refreshStatus();
+    } catch (e) {
+      if (st) st.textContent = '失败：' + (e && e.message ? e.message : e);
+      toast('字体生成失败：' + (e && e.message ? e.message : e), 4000);
+    }
+  };
+  var fontReset = $('#font-reset');
+  if (fontReset) fontReset.onclick = function () {
+    api('/api/font/delete', { method: 'POST' })
+      .then(function () { toast('已恢复默认 Noto 字体'); $('#font-status').textContent = '当前字体：Noto Sans SC（默认）'; refreshStatus(); })
+      .catch(function (e) { toast('失败：' + e.message, 3000); });
+  };
+
+  var hcBtn = $('#home-custom-save');
+  if (hcBtn) hcBtn.onclick = function () {
+    var v = ($('#home-custom').value || '').trim();
+    api('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'home_custom=' + encodeURIComponent(v)
+    }).then(function () { toast('已保存主页自定义内容'); refreshStatus(); })
+      .catch(function (e) { toast('保存失败：' + e.message, 3000); });
+  };
+
+  var aoBtn = $('#auto-off-save');
+  if (aoBtn) aoBtn.onclick = function () {
+    var v = parseInt($('#auto-off').value || '10', 10);
+    if (isNaN(v) || v < 0) v = 0;
+    api('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'auto_off=' + v
+    }).then(function () { toast('自动息屏已设为 ' + v + ' 秒'); refreshStatus(); })
+      .catch(function (e) { toast('保存失败：' + e.message, 3000); });
+  };
+
+  var ccBtn = $('#clock-color-save');
+  if (ccBtn) ccBtn.onclick = function () {
+    var v = ($('#clock-color').value || '#1d1b20').replace('#', '');
+    api('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'clock_color=' + encodeURIComponent(v)
+    }).then(function () { toast('时钟颜色已保存'); refreshStatus(); })
+      .catch(function (e) { toast('保存失败：' + e.message, 3000); });
+  };
+
+  /* ---------- OCL faces ---------- */
+  var oclSel = null;
+  function oclEl(tag, txt) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; return e; }
+  function loadOcl() {
+    api('/api/ocl').then(function (r) {
+      var el = $('#ocl-list');
+      el.innerHTML = '';
+      var st = $('#ocl-status');
+      if (st) st.textContent = '当前时钟表盘：' + (r.clock || '默认') + ' ｜ 锁屏表盘：' + (r.lock || '默认');
+      (r.faces || []).forEach(function (f) {
+        var it = oclEl('div', null);
+        it.className = 'item';
+        it.style.cursor = 'pointer';
+        var nm = oclEl('div', f.name + '  (' + f.id + ' ' + f.ver + ')');
+        nm.className = 'name';
+        var meta = oclEl('div', (f.target || 'clock') + ' · ' + (f.engine === 'html' ? 'HTML 引擎' : '烘焙/RGB565') + (f.has_face ? ' · 已烘焙' : ''));
+        meta.className = 'meta';
+        it.appendChild(nm); it.appendChild(meta);
+        it.onclick = function () {
+          oclSel = f;
+          var ifr = $('#ocl-preview');
+          if (f.has_html) ifr.src = '/api/ocl/file?id=' + encodeURIComponent(f.id) + '&ver=' + encodeURIComponent(f.ver) + '&path=index.html';
+          var st2 = $('#ocl-status');
+          if (st2) st2.textContent = '已选择：' + f.name + '（' + f.id + '/' + f.ver + '）';
+        };
+        el.appendChild(it);
+      });
+    }).catch(function (e) { toast('加载表盘失败：' + e.message, 3000); });
+  }
+  function oclUpload() {
+    var f = $('#ocl-file').files[0];
+    if (!f) { toast('请先选择 .ocl 文件'); return; }
+    fetch('/api/ocl/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r.ok) { toast('表盘已安装：' + (r.status || '')); loadOcl(); }
+        else toast('安装失败：' + (r.error || '未知'), 3500);
+      })
+      .catch(function (e) { toast('上传失败：' + e.message, 3000); });
+  }
+  async function oclBake(target) {
+    if (!oclSel) { toast('请先在列表里选择一个表盘'); return; }
+    var ifr = $('#ocl-preview');
+    var doc = null;
+    try { doc = ifr.contentDocument; } catch (e) { doc = null; }
+    if (!doc) { toast('预览未加载（显示表盘只有 face.rgb565，可直接激活）'); }
+    var bodyHtml = '';
+    var css = '';
+    if (doc && doc.body) {
+      doc.querySelectorAll('style').forEach(function (s2) { css += s2.textContent + '\n'; });
+      bodyHtml = doc.body.innerHTML;
+      doc.querySelectorAll('img').forEach(function (im) { if (im.src && im.src.indexOf('data:') !== 0) { im.src = im.src; } });
+    }
+    var html = '<div xmlns="http://www.w3.org/1999/xhtml" style="width:560px;height:170px;overflow:hidden;font-family:sans-serif">' + bodyHtml + '</div>';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="170"><foreignObject x="0" y="0" width="560" height="170"><style>' + css + '</style>' + html + '</foreignObject></svg>';
+    try {
+      var img = new Image();
+      await new Promise(function (res, rej) {
+        img.onload = res; img.onerror = function () { rej(new Error('HTML 烘焙失败')); };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      });
+      var c = document.createElement('canvas'); c.width = 560; c.height = 170;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 560, 170);
+      ctx.drawImage(img, 0, 0);
+      var d = ctx.getImageData(0, 0, 560, 170).data;
+      var buf = new ArrayBuffer(560 * 170 * 2);
+      var dv = new DataView(buf);
+      var o = 0;
+      for (var i = 0; i < 560 * 170; i++) {
+        var r = d[i * 4] >> 3, g = d[i * 4 + 1] >> 2, b = d[i * 4 + 2] >> 3;
+        dv.setUint16(o, (r << 11) | (g << 5) | b, true); o += 2;
+      }
+      var rel = oclSel.id + '/' + oclSel.ver;
+      var r1 = await fetch('/api/ocl/bake?target=' + target + '&rel=' + encodeURIComponent(rel), { method: 'POST', body: buf });
+      if (!r1.ok) throw new Error('烘焙上传失败 HTTP ' + r1.status);
+      var r2 = await fetch('/api/ocl/activate?target=' + target + '&rel=' + encodeURIComponent(rel), { method: 'POST' });
+      if (!r2.ok) throw new Error('激活失败 HTTP ' + r2.status);
+      toast('已烘焙并设为' + (target === 'clock' ? '时钟' : '锁屏') + '表盘');
+      loadOcl();
+    } catch (e) { toast('烘焙失败：' + e.message + '（可把预生成 face.rgb565 放进 .ocl）', 4000); }
+  }
+  async function oclActivateLive(target) {
+    if (!oclSel) { toast('请先在列表里选择一个表盘'); return; }
+    try {
+      var r = await fetch('/api/ocl/activate?target=' + target + '&rel=' + encodeURIComponent(oclSel.id + '/' + oclSel.ver), { method: 'POST' });
+      var j = await r.json();
+      if (j.ok) { toast('已设为' + (target === 'clock' ? '时钟' : '锁屏') + '表盘'); loadOcl(); }
+      else toast('失败：' + (j.error || ('HTTP ' + r.status)), 3000);
+    } catch (e) { toast('失败：' + e.message, 3000); }
+  }
+  var oclLc = $('#ocl-live-clock');
+  if (oclLc) oclLc.onclick = function () { oclActivateLive('clock'); };
+  var oclLl = $('#ocl-live-lock');
+  if (oclLl) oclLl.onclick = function () { oclActivateLive('lock'); };
+  var oclBtn = $('#ocl-upload');
+  if (oclBtn) oclBtn.onclick = oclUpload;
+  var oclBc = $('#ocl-bake-clock');
+  if (oclBc) oclBc.onclick = function () { oclBake('clock'); };
+  var oclBl = $('#ocl-bake-lock');
+  if (oclBl) oclBl.onclick = function () { oclBake('lock'); };
+  var oclDc = $('#ocl-deactivate-clock');
+  if (oclDc) oclDc.onclick = function () { api('/api/ocl/deactivate?target=clock', { method: 'POST' }).then(loadOcl); };
+  var oclDl = $('#ocl-deactivate-lock');
+  if (oclDl) oclDl.onclick = function () { api('/api/ocl/deactivate?target=lock', { method: 'POST' }).then(loadOcl); };
+  loadOcl();
+
+  refreshStatus();
+  loadFiles();
+  renderNeHistory();
+  loadWeather(false);
+  setInterval(refreshStatus, 1000);
+})();
+</script>
+</body>
+</html>

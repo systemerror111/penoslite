@@ -1,0 +1,10 @@
+{
+  "format": "ppk",
+  "id": "com.example.hello",
+  "version": "1.0.0",
+  "name": "Hello",
+  "description": "PenOS PPK SDK example",
+  "author": "PenOS",
+  "entry": "bin/hello",
+  "min_panel": "0.5"
+}
