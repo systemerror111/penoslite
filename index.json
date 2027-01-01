@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "source": "PenOS GitHub 源",
-  "baseUrl": "https://raw.githubusercontent.com/systemerror111/penoslite/store/",
+  "baseUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/",
   "updated": "2027-01-01",
   "apps": [
     {
@@ -11,7 +11,7 @@
       "category": "工具",
       "latestVersion": "1.0.0",
       "minPanelVersion": "0.14.0",
-      "downloadUrl": "https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/calendar-1.0.0.papp",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/calendar-1.0.0.papp",
       "sha256": "e9572234d5d8c727842596d64a29747a72364b037c6a62058414e5577c6e176d",
       "size": 463208
     },
@@ -22,7 +22,7 @@
       "category": "工具",
       "latestVersion": "1.0.0",
       "minPanelVersion": "0.14.0",
-      "downloadUrl": "https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/stopwatch-1.0.0.papp",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/stopwatch-1.0.0.papp",
       "sha256": "b463ee44901b326c1dc299a6566a80df097cdcf9451e06db8ced46f6ad525a25",
       "size": 445047
     },
@@ -33,7 +33,7 @@
       "category": "系统",
       "latestVersion": "1.0.0",
       "minPanelVersion": "0.14.0",
-      "downloadUrl": "https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/sysinfo-1.0.0.papp",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/sysinfo-1.0.0.papp",
       "sha256": "e2de4498d8be54061674ccf015b07c9edd21b49d03af41ec3abb6385f43c527a",
       "size": 496236
     },
@@ -44,7 +44,7 @@
       "category": "工具",
       "latestVersion": "1.0.0",
       "minPanelVersion": "0.14.0",
-      "downloadUrl": "https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/timer-1.0.0.papp",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/timer-1.0.0.papp",
       "sha256": "3e7a77e156992d3d2a30570feabe0645d5cf69a27e3e68d95f892dbb621032b2",
       "size": 474267
     },
@@ -55,7 +55,7 @@
       "category": "工具",
       "latestVersion": "1.0.0",
       "minPanelVersion": "0.14.0",
-      "downloadUrl": "https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/unitconvert-1.0.0.papp",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/unitconvert-1.0.0.papp",
       "sha256": "da2113cae6af5f11ae7fd92916fdb97e28bfe86b25c63d7ee3c2f7604c3aa582",
       "size": 454853
     }

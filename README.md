@@ -3,7 +3,7 @@
 PenOS Lite 应用商店的第二个软件源。笔端面板会同时显示：
 
 - **翔速源**：`https://xiangsudev.cn/plugin-center/api/pen_apps.json`
-- **GitHub 源**：`https://raw.githubusercontent.com/systemerror111/penoslite/store/index.json`
+- **GitHub 源**：`https://raw.githubusercontent.com/systemerror111/penoslite/store/index.json`（笔端通过 `ghproxy.net` 镜像拉取，回退 gh-proxy.com / raw）
 
 ## 当前应用
 
