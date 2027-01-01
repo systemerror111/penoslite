@@ -4330,47 +4330,57 @@ static void am_tap(int ex, int ey, int dx, int dy) {
         }
     }
 }
+static void settings_slider(int x, int y, int w, int value, int maxv, uint32_t fill, uint32_t track) {
+    fb_round_rect(x, y, w, 12, 6, track);
+    int denom = maxv > 0 ? maxv : 1;
+    int fw = w * value / denom;
+    if (fw < 12) fw = 12;
+    if (fw > w) fw = w;
+    fb_round_rect(x, y, fw, 12, 6, fill);
+    int cx = x + w * value / denom;
+    if (cx < x + 7) cx = x + 7;
+    if (cx > x + w - 7) cx = x + w - 7;
+    fb_disc(cx, y + 6, 8, fill);
+    fb_disc(cx, y + 6, 3, 0xFFFFFF);
+}
+static void settings_chip(int x, int y, int w, const char *label, int on) {
+    fb_round_rect(x, y, w, 28, 14, on ? 0x6750A4 : 0xE7E0EC);
+    int tw = fb_text_mixed_width(label);
+    fb_text_mixed(x + (w - tw) / 2, y + 6, label, on ? 0xFFFFFF : 0x49454F);
+}
 static void draw_settings_page(void) {
     draw_background();
-    fb_blend_rect(0, 0, ui_w, 28, C_WHITE, 220);
-    fb_rect(0, 27, ui_w, 1, C_CARD_BORDER);
-    fb_blend_rect(6, 2, 64, 24, C_ACCENT2, 255);
-    fb_text_cn(12, 2, "返回", 1, C_TEXT);
-    fb_text_cn(84, 2, "设置", 1, C_TEXT);
-    draw_mixed_button(172, 2, 90, 24, auto_off_sec > 0 ? "息屏10s" : "息屏关",
-                      auto_off_sec > 0 ? C_ACCENT : C_ACCENT2,
-                      auto_off_sec > 0 ? C_WHITE : C_TEXT);
-    draw_mixed_button(270, 2, 90, 24, standby ? "待机关" : "待机开",
-                      standby ? C_ACCENT : C_ACCENT2,
-                      standby ? C_WHITE : C_TEXT);
-    draw_mixed_button(368, 2, 90, 24, auto_lock ? "锁屏开" : "锁屏关",
-                      auto_lock ? C_ACCENT : C_ACCENT2,
-                      auto_lock ? C_WHITE : C_TEXT);
+    fb_blend_rect(0, 0, ui_w, 30, 0xFFFFFF, 150);
+    fb_blend_rect(6, 3, 64, 24, 0xE8DEF8, 255);
+    fb_text_cn(12, 3, "返回", 1, C_TEXT);
+    fb_text_cn(84, 3, "设置", 1, C_TEXT);
+    fb_text_mixed(176, 6, PANEL_MODEL, C_MUTED);
     char tbuf[16];
     snprintf(tbuf, sizeof tbuf, "%dC", cpu_temp_c);
-    fb_text(ui_w - 100, 6, tbuf, 2, C_MUTED);
-    draw_card(20, 32, 520, 132, C_WHITE, 210);
-    fb_text_cn(40, 44, "亮度", 1, C_TEXT);
+    fb_text(ui_w - 52, 6, tbuf, 2, C_MUTED);
+    /* MD3 filter chips */
+    settings_chip(12, 34, 168, auto_off_sec > 0 ? "自动息屏 10s" : "自动息屏 关", auto_off_sec > 0);
+    settings_chip(190, 34, 168, standby ? "待机 开" : "待机 关", standby ? 1 : 0);
+    settings_chip(368, 34, 164, auto_lock ? "锁屏 开" : "锁屏 关", auto_lock ? 1 : 0);
+    /* left card: sliders */
+    int cy = 70;
+    draw_card(12, cy, 320, 92, C_WHITE, 215);
     char v[32];
-    snprintf(v, sizeof v, "%d", brightness);
-    fb_text(160, 44, v, 3, C_TEXT);
-    fb_rect(300, 40, 48, 36, C_ACCENT);
-    fb_rect(360, 40, 48, 36, C_ACCENT);
-    fb_text(312, 44, "-", 4, C_WHITE);
-    fb_text(372, 44, "+", 4, C_WHITE);
-    fb_text_cn(40, 86, "音量", 1, C_TEXT);
-    snprintf(v, sizeof v, "%d", volume);
-    fb_text(160, 86, v, 3, C_TEXT);
-    fb_rect(300, 82, 48, 36, C_ACCENT);
-    fb_rect(360, 82, 48, 36, C_ACCENT);
-    fb_text(312, 86, "-", 4, C_WHITE);
-    fb_text(372, 86, "+", 4, C_WHITE);
-    fb_text_cn(40, 132, "型号", 1, C_MUTED);
-    fb_text_mixed(100, 134, PANEL_MODEL, C_ACCENT);
-    draw_mixed_button(160, 128, 120, 30, "截图", C_ACCENT2, C_TEXT);
-    fb_blend_rect(300, 128, 120, 30, C_ACCENT, 255);
-    fb_text(318, 134, "WiFi", 2, C_WHITE);
-    draw_mixed_button(432, 128, 88, 30, "锁定", C_ACCENT2, C_TEXT);
+    fb_text_mixed(24, cy + 8, "亮度", C_TEXT);
+    snprintf(v, sizeof v, "%d / 10", brightness);
+    int tw = fb_text_mixed_width(v);
+    fb_text_mixed(12 + 320 - 12 - tw, cy + 8, v, 0x49454F);
+    settings_slider(24, cy + 34, 296, brightness - 1, 9, 0x6750A4, 0xE7E0EC);
+    fb_text_mixed(24, cy + 52, "音量", C_TEXT);
+    snprintf(v, sizeof v, "%d%%", volume);
+    tw = fb_text_mixed_width(v);
+    fb_text_mixed(12 + 320 - 12 - tw, cy + 52, v, 0x49454F);
+    settings_slider(24, cy + 74, 296, volume, 100, 0x6750A4, 0xE7E0EC);
+    /* right card: quick actions */
+    draw_card(344, cy, 204, 92, C_WHITE, 215);
+    draw_mixed_button(356, 76, 180, 24, "截图", 0xE8DEF8, C_TEXT);
+    draw_mixed_button(356, 104, 180, 24, "WiFi", 0xE8DEF8, C_TEXT);
+    draw_mixed_button(356, 132, 180, 24, "锁定", 0xE8DEF8, C_TEXT);
 }
 static void draw_web_page(void) {
     draw_background();
@@ -7581,77 +7591,64 @@ static void touch_gesture(int sx, int sy, int ex, int ey, int dur) {
             dirty = 1;
             return;
         }
-        if (ey < 28 && ex >= 172) {
-            if (ex < 266) {
+        if (ey >= 32 && ey < 64) {
+            if (ex < 188) {
                 auto_off_sec = auto_off_sec > 0 ? 0 : 10;
                 save_settings();
                 dirty = 1;
                 return;
             }
-            if (ex < 362) {
+            if (ex < 366) {
                 standby_toggle();
                 dirty = 1;
                 return;
             }
-            if (ex < 458) {
+            if (ex < 540) {
                 auto_lock = !auto_lock;
                 save_settings();
                 dirty = 1;
                 return;
             }
         }
-        if (ey >= 40 && ey <= 76) {
-            if (ex >= 300 && ex <= 348) {
-                if (brightness > 0) brightness--;
-                apply_brightness(brightness);
-                save_settings();
-                dirty = 1;
-                return;
-            }
-            if (ex >= 360 && ex <= 408) {
-                if (brightness < 10) brightness++;
-                apply_brightness(brightness);
-                save_settings();
-                dirty = 1;
-                return;
-            }
-        }
-        if (ey >= 82 && ey <= 118) {
-            if (ex >= 300 && ex <= 348) {
-                volume -= 5;
-                if (volume < 0) volume = 0;
-                apply_volume(volume);
-                save_settings();
-                dirty = 1;
-                return;
-            }
-            if (ex >= 360 && ex <= 408) {
-                volume += 5;
-                if (volume > 100) volume = 100;
-                apply_volume(volume);
-                save_settings();
-                dirty = 1;
-                return;
-            }
-        }
-        if (ey >= 128 && ey <= 160 && ex >= 300 && ex <= 420) {
-            ui_view = 5;
+        if (ex >= 24 && ex <= 320 && ey >= 100 && ey <= 124) {
+            int b = 1 + (ex - 24) * 9 / 296;
+            if (b < 1) b = 1;
+            if (b > 10) b = 10;
+            brightness = b;
+            apply_brightness(brightness);
+            save_settings();
             dirty = 1;
             return;
         }
-        if (ey >= 128 && ey <= 160 && ex >= 160 && ex <= 280) {
-            char fn[64];
-            if (screenshot_save(fn, sizeof fn) == 0) show_msg("已截图", 1);
-            else show_msg("截图失败", 2);
+        if (ex >= 24 && ex <= 320 && ey >= 140 && ey <= 164) {
+            int vol = (ex - 24) * 100 / 296;
+            if (vol < 0) vol = 0;
+            if (vol > 100) vol = 100;
+            volume = vol;
+            apply_volume(volume);
+            save_settings();
+            dirty = 1;
             return;
         }
-        if (ey >= 128 && ey <= 160 && ex >= 432 && ex <= 520) {
-            lock_engage();
-            return;
+        if (ex >= 356 && ex <= 536) {
+            if (ey >= 76 && ey < 100) {
+                char fn[64];
+                if (screenshot_save(fn, sizeof fn) == 0) show_msg("已截图", 1);
+                else show_msg("截图失败", 2);
+                return;
+            }
+            if (ey >= 104 && ey < 128) {
+                ui_view = 5;
+                dirty = 1;
+                return;
+            }
+            if (ey >= 132 && ey < 156) {
+                lock_engage();
+                return;
+            }
         }
         return;
     }
-
     if (ui_view == 3) {
         file_tap(ex, ey, dx, dy);
         return;
