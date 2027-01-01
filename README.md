@@ -1,9 +1,9 @@
-# xs源（PenOS Lite 应用商店 GitHub 分支）
+# Github源（PenOS Lite 应用商店 GitHub 分支）
 
-PenOS Lite 应用商店的第二个软件源，显示标签为 **xs源**（对应笔端 `store` 分支）。笔端同时显示：
+PenOS Lite 应用商店的第二个软件源，显示标签为 **Github源**（对应笔端 `store` 分支）。笔端同时显示：
 
-- **翔速源**：`https://xiangsudev.cn/plugin-center/api/pen_apps.json`
-- **xs源**：`https://raw.githubusercontent.com/systemerror111/penoslite/store/xs.json`
+- **xs源**：`https://xiangsudev.cn/plugin-center/api/pen_apps.json`
+- **Github源**：`https://raw.githubusercontent.com/systemerror111/penoslite/store/xs.json`
   （笔端经 `ghproxy.net` 镜像拉取，失败自动回退 `gh-proxy.com` / raw）
 
 `xs.json`、`catalog.json`、`index.json` 内容相同，笔端实际请求 `xs.json`。
