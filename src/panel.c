@@ -188,6 +188,7 @@ static long last_stock_render = 0;
 static int clock_flip = 1;
 static int auto_off_sec = 10;
 static int auto_lock = 1;
+static int low_batt_warned = 0;
 static uint32_t clock_color = 0x1D1B20;
 static int am_tab = 0;
 static int am_page = 0;
@@ -1850,6 +1851,11 @@ static void draw_app_tile(int x, int y, int w, int h, const char *id,
         }
     }
 }
+static void draw_bolt(int x, int y, uint32_t color) {
+    fb_line(x + 10, y + 1, x + 4, y + 8, 2, color);
+    fb_line(x + 4, y + 8, x + 11, y + 8, 2, color);
+    fb_line(x + 11, y + 8, x + 5, y + 16, 2, color);
+}
 static void draw_clock_page(void) {
     char tb[16], db[64];
     time_t t = time(NULL);
@@ -1878,13 +1884,23 @@ static void draw_clock_page(void) {
     else snprintf(bstr, sizeof bstr, "%d%%", battery_pct);
     char l1[64];
     snprintf(l1, sizeof l1, "电量 %s%s", bstr, charging ? " 充电" : "");
-    draw_mixed_clip(412, 16, l1, 140, C_TEXT);
+    if (charging) {
+        draw_bolt(412, 17, (time(NULL) & 1) ? 0xF2B33D : 0xFFD54F);
+        draw_mixed_clip(430, 16, l1, 122, C_TEXT);
+    } else {
+        draw_mixed_clip(412, 16, l1, 140, C_TEXT);
+    }
     char l2[32];
     snprintf(l2, sizeof l2, "温度 %dC", cpu_temp_c);
     fb_text_mixed(412, 42, l2, C_TEXT);
     char l3[80];
     snprintf(l3, sizeof l3, "天气 %s", weather_cn[0] ? weather_cn : "--");
     draw_mixed_clip(412, 68, l3, 140, C_TEXT);
+    {
+        char ipbuf[64];
+        if (get_ip(ipbuf, sizeof ipbuf) != 0)
+            fb_text_mixed(412, 86, "WiFi 未连接", 0xB3261E);
+    }
     fb_text_mixed(412, 104, "自定义", C_MUTED);
     draw_ai_wrapped(412, 122, home_custom[0] ? home_custom : "在网页设置", 140, 2, C_TEXT);
 }
@@ -4062,17 +4078,17 @@ static void draw_control_center(void) {
     fb_blend_rect(0, 0, ui_w, ui_h, 0x141218, 175);
     char ip[64] = "";
     int wifi_ok = (get_ip(ip, sizeof ip) == 0);
-    static const char *clabel[5] = {"WiFi", "电筒", "截图", "锁定", "待机"};
-    static const int cicon[5] = {22, 19, 25, 23, 24};
-    for (int i = 0; i < 5; i++) {
-        int x = 24 + i * 104, y = 8;
+    static const char *clabel[6] = {"WiFi", "电筒", "截图", "锁定", "待机", "设置"};
+    static const int cicon[6] = {22, 19, 25, 23, 24, 3};
+    for (int i = 0; i < 6; i++) {
+        int x = 12 + i * 90, y = 8;
         int active = (i == 0 && wifi_ok) || (i == 1 && flash_on) || (i == 4 && standby);
         uint32_t bg = active ? 0xD0BCFF : 0x36343B;
         uint32_t fg = active ? 0x381E72 : 0xE6E0E9;
-        fb_round_rect(x, y, 96, 54, 22, bg);
-        draw_tile_icon(x + 36, y + 5, cicon[i], fg, bg);
+        fb_round_rect(x, y, 82, 54, 22, bg);
+        draw_tile_icon(x + 29, y + 5, cicon[i], fg, bg);
         int w = fb_text_mixed_width(clabel[i]);
-        fb_text_mixed(x + (96 - w) / 2, y + 31, clabel[i], fg);
+        fb_text_mixed(x + (82 - w) / 2, y + 31, clabel[i], fg);
     }
     fb_round_rect(24, 78, 248, 30, 15, 0x36343B);
     int bw = 248 * brightness / 10;
@@ -4110,9 +4126,9 @@ static void control_center_tap(int ex, int ey) {
         return;
     }
     if (ey >= 10 && ey < 64) {
-        for (int i = 0; i < 5; i++) {
-            int tx = 24 + i * 104;
-            if (ex >= tx && ex < tx + 96) {
+        for (int i = 0; i < 6; i++) {
+            int tx = 12 + i * 90;
+            if (ex >= tx && ex < tx + 82) {
                 if (i == 0) {
                     ui_view = 5;
                     dirty = 1;
@@ -4124,8 +4140,11 @@ static void control_center_tap(int ex, int ey) {
                     else show_msg("截图失败", 2);
                 } else if (i == 3) {
                     lock_engage();
-                } else {
+                } else if (i == 4) {
                     standby_toggle();
+                } else {
+                    ui_view = 2;
+                    dirty = 1;
                 }
                 return;
             }
@@ -4359,9 +4378,10 @@ static void draw_settings_page(void) {
     snprintf(tbuf, sizeof tbuf, "%dC", cpu_temp_c);
     fb_text(ui_w - 52, 6, tbuf, 2, C_MUTED);
     /* MD3 filter chips */
-    settings_chip(12, 34, 168, auto_off_sec > 0 ? "自动息屏 10s" : "自动息屏 关", auto_off_sec > 0);
-    settings_chip(190, 34, 168, standby ? "待机 开" : "待机 关", standby ? 1 : 0);
-    settings_chip(368, 34, 164, auto_lock ? "锁屏 开" : "锁屏 关", auto_lock ? 1 : 0);
+    settings_chip(12, 34, 124, auto_off_sec > 0 ? "自动息屏 10s" : "自动息屏 关", auto_off_sec > 0);
+    settings_chip(144, 34, 124, standby ? "待机 开" : "待机 关", standby ? 1 : 0);
+    settings_chip(276, 34, 124, auto_lock ? "锁屏 开" : "锁屏 关", auto_lock ? 1 : 0);
+    settings_chip(408, 34, 124, pin[0] ? "PIN 开" : "PIN 关", pin[0] ? 1 : 0);
     /* left card: sliders */
     int cy = 70;
     draw_card(12, cy, 320, 92, C_WHITE, 215);
@@ -7592,20 +7612,33 @@ static void touch_gesture(int sx, int sy, int ex, int ey, int dur) {
             return;
         }
         if (ey >= 32 && ey < 64) {
-            if (ex < 188) {
+            if (ex < 140) {
                 auto_off_sec = auto_off_sec > 0 ? 0 : 10;
                 save_settings();
                 dirty = 1;
                 return;
             }
-            if (ex < 366) {
+            if (ex < 272) {
                 standby_toggle();
                 dirty = 1;
                 return;
             }
-            if (ex < 540) {
+            if (ex < 404) {
                 auto_lock = !auto_lock;
                 save_settings();
+                dirty = 1;
+                return;
+            }
+            if (ex < 536) {
+                if (pin[0]) {
+                    pin[0] = 0;
+                    save_settings();
+                    show_msg("PIN 已关闭", 2);
+                } else {
+                    snprintf(pin, sizeof pin, "1234");
+                    save_settings();
+                    show_msg("PIN 已设为 1234", 2);
+                }
                 dirty = 1;
                 return;
             }
@@ -8168,7 +8201,7 @@ static void api_status(int fd) {
     str_printf(&s, ",\"port\":%d,\"brightness\":%d,\"volume\":%d,\"playing\":%s,\"play\":",
                port_num, brightness, volume, play_pid > 0 ? "true" : "false");
     str_json(&s, play_name);
-    str_printf(&s, ",\"dict\":%s,\"watchdog\":%s,\"view\":%d,\"confirm\":%d,\"screen_w\":%d,\"screen_h\":%d,\"wallpaper\":%s,\"ai\":%s,\"ai_loading\":%s,\"version\":\"0.13\",\"model\":\"%s\"",
+    str_printf(&s, ",\"dict\":%s,\"watchdog\":%s,\"view\":%d,\"confirm\":%d,\"screen_w\":%d,\"screen_h\":%d,\"wallpaper\":%s,\"ai\":%s,\"ai_loading\":%s,\"version\":\"0.14\",\"model\":\"%s\"",
                dict_pid > 0 ? "true" : "false", wd_fd >= 0 ? "true" : "false",
                ui_view, confirm_action, ui_w, ui_h, wallpaper ? "true" : "false",
                ai_key[0] ? "true" : "false", ai_loading ? "true" : "false", PANEL_MODEL);
@@ -10170,6 +10203,18 @@ static int server_init(int port) {
     fcntl(fd, F_SETFD, FD_CLOEXEC);
     return fd;
 }
+static void draw_boot_splash(void) {
+    draw_background();
+    fb_blend_rect(0, 0, ui_w, ui_h, 0xFFFFFF, 35);
+    fb_text_center(42, "PENOS LITE", 4, C_TEXT);
+    {
+        int w = fb_text_mixed_width(PANEL_MODEL);
+        fb_text_mixed((ui_w - w) / 2, 92, PANEL_MODEL, 0x6750A4);
+    }
+    fb_round_rect(200, 128, 160, 6, 3, 0xE7E0EC);
+    fb_round_rect(200, 128, 60, 6, 3, 0x6750A4);
+    fb_present();
+}
 int main(void) {
     signal(SIGPIPE, SIG_IGN);
     signal(SIGTERM, on_signal);
@@ -10201,6 +10246,11 @@ int main(void) {
     logmsg("http listening on %d", port_num);
     store_parse_file(STORE_JSON);
     app_list_scan();
+    draw_boot_splash();
+    for (int si = 0; si < 24; si++) {
+        wd_feed();
+        usleep(50000);
+    }
     ui_render();
     last_ui_sec = time(NULL);
     last_activity_ms = now_ms();
@@ -10254,15 +10304,28 @@ int main(void) {
         {
             static long temp_ms = 0;
             long tnow = now_ms();
-            if (!screen_off &&
-                (temp_ms == 0 || tnow - temp_ms > 5000 || tnow < temp_ms)) {
+            long period = screen_off ? 30000 : 5000;
+            if (temp_ms == 0 || tnow - temp_ms > period || tnow < temp_ms ||
+                (temp_ms > 0 && tnow < temp_ms)) {
                 temp_ms = tnow;
-                int tv = read_cpu_temp();
-                if (tv != cpu_temp_c) {
-                    cpu_temp_c = tv;
-                    dirty = 1;
+                if (!screen_off) {
+                    int tv = read_cpu_temp();
+                    if (tv != cpu_temp_c) {
+                        cpu_temp_c = tv;
+                        dirty = 1;
+                    }
                 }
                 read_battery();
+                if (!charging && battery_pct >= 0 && battery_pct < 15) {
+                    if (!low_batt_warned) {
+                        low_batt_warned = 1;
+                        if (screen_off) screen_off_set(0);
+                        show_msg("电量低 请充电", 3);
+                        dirty = 1;
+                    }
+                } else if (charging || battery_pct >= 18) {
+                    low_batt_warned = 0;
+                }
             }
         }
         if (r > 0 && FD_ISSET(listen_fd, &rfds)) {
