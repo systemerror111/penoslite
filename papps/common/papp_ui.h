@@ -75,6 +75,14 @@ static int pui_open_fb(void) {
         pui_fd = -1;
         return -3;
     }
+    {
+        struct fb_var_screeninfo pv;
+        memset(&pv, 0, sizeof pv);
+        if (ioctl(pui_fd, FBIOGET_VSCREENINFO, &pv) == 0) {
+            pv.yoffset = 0;
+            ioctl(pui_fd, FBIOPAN_DISPLAY, &pv);
+        }
+    }
     return 0;
 }
 
