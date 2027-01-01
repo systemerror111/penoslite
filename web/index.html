@@ -141,7 +141,7 @@ input[type=range]{flex:1;accent-color:var(--primary)}
       <div class="store-head">
         <div>
           <div style="font-weight:800;font-size:16px">应用商店</div>
-          <div class="hint" style="margin-top:2px">来自 Xiangsu 商店接口，安装包由笔端直接下载并校验 SHA-256。</div>
+          <div class="hint" style="margin-top:2px">来自 Xiangsu 源 + PenOS GitHub 源（store 分支 catalog.json，经 ghproxy.net 镜像），安装包由笔端直接下载并校验 SHA-256。</div>
         </div>
         <button class="ghost small" id="store-refresh">刷新</button>
       </div>
@@ -736,13 +736,18 @@ input[type=range]{flex:1;accent-color:var(--primary)}
     if (d.loading) statusEl.textContent = '正在获取应用列表…';
     else if (d.installing) statusEl.textContent = (d.status || '下载中') + ' ' + d.installing;
     else if (d.status) statusEl.textContent = d.status;
-    else statusEl.textContent = '共 ' + ((d.apps || []).length) + ' 个应用';
+    else {
+      var srcExtra = '';
+      if (d.sources) srcExtra = '（翔速 ' + (d.sources.xiangsu || 0) + ' · GitHub ' + (d.sources.github || 0) + '）';
+      statusEl.textContent = '共 ' + ((d.apps || []).length) + ' 个应用' + srcExtra;
+    }
     (d.apps || []).forEach(function (a) {
       var row = document.createElement('div'); row.className = 'store-item';
       var info = document.createElement('div'); info.className = 'info';
       var title = document.createElement('div'); title.className = 'title';
       var nm = document.createElement('span'); nm.textContent = a.name || a.id;
       title.appendChild(nm);
+      var stg = document.createElement('span'); stg.className = 'tag'; stg.textContent = a.source === 'github' ? 'GitHub 源' : '翔速源'; title.appendChild(stg);
       if (a.category) { var tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = a.category; title.appendChild(tg); }
       if (a.minPanelVersion) { var tg2 = document.createElement('span'); tg2.className = 'tag'; tg2.textContent = '≥' + a.minPanelVersion; title.appendChild(tg2); }
       var desc = document.createElement('div'); desc.className = 'desc'; desc.textContent = a.summary || '';

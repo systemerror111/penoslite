@@ -219,11 +219,22 @@ static int ttt_started = 0;
 
 /* ---------- store ---------- */
 #define STORE_CATALOG_URL "https://xiangsudev.cn/plugin-center/api/pen_apps.json"
+#define STORE_GH_CATALOG_URL "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/catalog.json"
+static const char *STORE_GH_URLS[] = {
+    "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/catalog.json",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/systemerror111/penoslite/store/catalog.json",
+    "https://raw.githubusercontent.com/systemerror111/penoslite/store/catalog.json",
+};
 #define STORE_JSON "/tmp/pen_store.json"
 #define STORE_TMP "/tmp/pen_store.tmp"
+#define STORE_GH_JSON "/tmp/pen_store_gh.json"
+#define STORE_GH_TMP "/tmp/pen_store_gh.tmp"
 #define STORE_STATUS "/tmp/pen_store_status"
 #define MAX_STORE_APPS 32
+#define MAX_STORE_SRC_APPS 32
 #define STORE_ROWS 3
+#define STORE_SRC_XS 0
+#define STORE_SRC_GH 1
 typedef struct {
     char id[64];
     char name[128];
@@ -234,13 +245,20 @@ typedef struct {
     char download[256];
     char sha256[80];
     long long size;
+    int source;
 } StoreApp;
 static StoreApp store_apps[MAX_STORE_APPS];
+static StoreApp store_xs_apps[MAX_STORE_SRC_APPS];
+static StoreApp store_gh_apps[MAX_STORE_SRC_APPS];
+static int store_xs_count = 0;
+static int store_gh_count = 0;
 static int store_count = 0;
 static int store_loaded = 0;
 static int store_page = 0;
 static int store_loading = 0;
 static pid_t store_fetch_pid = -1;
+static pid_t store_gh_pid = -1;
+static int store_gh_try = 0;
 static pid_t store_install_pid = -1;
 static char store_installing[64] = "";
 static char store_status[64] = "";
@@ -2205,6 +2223,14 @@ static int store_page_count(void) {
     if (n < 1) n = 1;
     return n;
 }
+static void store_draw_src_badge(int x, int y, int w, int h, int src) {
+    uint32_t fill = src == STORE_SRC_GH ? 0xD7E3FF : 0xE8DEF8;
+    uint32_t fg = src == STORE_SRC_GH ? 0x174EA6 : 0x1D1B20;
+    fb_round_rect(x, y, w, h, h / 2, fill);
+    const char *lbl = src == STORE_SRC_GH ? "GitHub" : "翔速";
+    int tw = fb_text_mixed_width(lbl);
+    fb_text_mixed(x + (w - tw) / 2, y + 1, lbl, fg);
+}
 static void draw_store_page(void) {
     draw_background();
     fb_blend_rect(0, 0, ui_w, 28, C_WHITE, 220);
@@ -2225,7 +2251,9 @@ static void draw_store_page(void) {
         snprintf(st, sizeof st, "%s %s", store_status[0] ? store_status : "下载中",
                  store_installing);
     else if (store_status[0]) snprintf(st, sizeof st, "%s", store_status);
-    else if (store_count > 0) snprintf(st, sizeof st, "共 %d 个应用", store_count);
+    else if (store_count > 0)
+        snprintf(st, sizeof st, "共 %d 个 翔速%d GitHub%d", store_count,
+                 store_xs_count, store_gh_count);
     else snprintf(st, sizeof st, "暂无应用，点刷新重试");
     draw_mixed_clip(10, 31, st, ui_w - 20, store_loading ? C_MUTED : C_TEXT);
 
@@ -2236,14 +2264,15 @@ static void draw_store_page(void) {
         StoreApp *a = &store_apps[idx];
         int y = 49 + k * 39;
         draw_card(8, y, 544, 36, C_WHITE, 225);
-        draw_mixed_clip(16, y + 2, a->name, 260, C_TEXT);
+        draw_mixed_clip(16, y + 2, a->name, 224, C_TEXT);
+        store_draw_src_badge(250, y + 2, 66, 18, a->source);
         char meta[64];
         if (a->size > 0)
             snprintf(meta, sizeof meta, "v%s  %.1fMB", a->version,
                      (double)a->size / 1048576.0);
         else
             snprintf(meta, sizeof meta, "v%s", a->version);
-        fb_text(290, y + 6, meta, 1, C_MUTED);
+        fb_text(322, y + 6, meta, 1, C_MUTED);
         draw_mixed_clip(16, y + 19, a->summary, 396, C_MUTED);
 
         char inst[64] = "";
@@ -5796,7 +5825,15 @@ static long long store_json_num(const char *obj, size_t len, const char *key) {
     if (!v) return 0;
     return strtoll(v, NULL, 10);
 }
-static int store_parse_file(const char *path) {
+static void store_rebuild(void) {
+    store_count = 0;
+    for (int i = 0; i < store_xs_count && store_count < MAX_STORE_APPS; i++)
+        store_apps[store_count++] = store_xs_apps[i];
+    for (int i = 0; i < store_gh_count && store_count < MAX_STORE_APPS; i++)
+        store_apps[store_count++] = store_gh_apps[i];
+    if (store_page >= store_page_count()) store_page = 0;
+}
+static int store_parse_file_src(const char *path, int src) {
     FILE *f = fopen(path, "rb");
     if (!f) return -1;
     fseek(f, 0, SEEK_END);
@@ -5814,18 +5851,20 @@ static int store_parse_file(const char *path) {
     size_t got = fread(buf, 1, (size_t)sz, f);
     fclose(f);
     buf[got] = 0;
-    int old = store_count;
-    store_count = 0;
+    StoreApp *dst = src == STORE_SRC_GH ? store_gh_apps : store_xs_apps;
+    int *dst_count = src == STORE_SRC_GH ? &store_gh_count : &store_xs_count;
+    int old = *dst_count;
+    *dst_count = 0;
     const char *apps = strstr(buf, "\"apps\"");
     const char *p = apps ? strchr(apps, '[') : NULL;
     if (!p) {
         free(buf);
-        store_count = old;
+        *dst_count = old;
         return -1;
     }
     p++;
     const char *end = buf + got;
-    while (p < end && store_count < MAX_STORE_APPS) {
+    while (p < end && *dst_count < MAX_STORE_SRC_APPS) {
         while (p < end && (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' ||
                            *p == ','))
             p++;
@@ -5859,7 +5898,7 @@ static int store_parse_file(const char *path) {
         }
         if (q > end) q = end;
         size_t olen = (size_t)(q - obj);
-        StoreApp *a = &store_apps[store_count];
+        StoreApp *a = &dst[*dst_count];
         memset(a, 0, sizeof *a);
         if (store_json_str(obj, olen, "id", a->id, sizeof a->id) == 0 && a->id[0]) {
             store_json_str(obj, olen, "name", a->name, sizeof a->name);
@@ -5870,22 +5909,45 @@ static int store_parse_file(const char *path) {
             store_json_str(obj, olen, "downloadUrl", a->download, sizeof a->download);
             store_json_str(obj, olen, "sha256", a->sha256, sizeof a->sha256);
             a->size = store_json_num(obj, olen, "size");
-            store_count++;
+            a->source = src;
+            (*dst_count)++;
         }
         p = q;
     }
     free(buf);
+    store_rebuild();
     store_loaded = 1;
-    if (store_page >= store_page_count()) store_page = 0;
-    logmsg("store catalog apps=%d", store_count);
-    return store_count;
+    logmsg("store catalog src=%d apps=%d", src, *dst_count);
+    return *dst_count;
 }
-static void store_fetch_start(void) {
-    if (store_fetch_pid > 0) return;
-    unlink(STORE_TMP);
+static int store_parse_file(const char *path) {
+    return store_parse_file_src(path, STORE_SRC_XS);
+}
+static void store_load_cached(void) {
+    struct stat sb;
+    if (stat(STORE_JSON, &sb) == 0)
+        store_parse_file_src(STORE_JSON, STORE_SRC_XS);
+    if (stat(STORE_GH_JSON, &sb) == 0)
+        store_parse_file_src(STORE_GH_JSON, STORE_SRC_GH);
+    store_loaded = 1;
+}
+static void store_update_loading(void) {
+    store_loading = (store_fetch_pid > 0 || store_gh_pid > 0) ? 1 : 0;
+}
+static void store_fetch_start_src(int src) {
+    pid_t *pp = src == STORE_SRC_GH ? &store_gh_pid : &store_fetch_pid;
+    if (*pp > 0) return;
+    const char *tmp = src == STORE_SRC_GH ? STORE_GH_TMP : STORE_TMP;
+    const char *url = STORE_CATALOG_URL;
+    if (src == STORE_SRC_GH) {
+        int n = (int)(sizeof(STORE_GH_URLS) / sizeof(STORE_GH_URLS[0]));
+        url = STORE_GH_URLS[store_gh_try % n];
+    }
+    const char *nm = src == STORE_SRC_GH ? "GitHub" : "翔速";
+    unlink(tmp);
     pid_t p = fork();
     if (p < 0) {
-        snprintf(store_status, sizeof store_status, "网络错误");
+        snprintf(store_status, sizeof store_status, "%s网络错误", nm);
         dirty = 1;
         return;
     }
@@ -5899,7 +5961,10 @@ static void store_fetch_start(void) {
         if (key_fd0 >= 0) close(key_fd0);
         if (key_fd3 >= 0) close(key_fd3);
         if (fb_fd >= 0) close(fb_fd);
-        int lf = open(ROOT "/logs/store.log", O_WRONLY | O_CREAT | O_APPEND, 0644);
+        char logp[PATH_MAX];
+        snprintf(logp, sizeof logp, ROOT "/logs/%s",
+                 src == STORE_SRC_GH ? "store-gh.log" : "store.log");
+        int lf = open(logp, O_WRONLY | O_CREAT | O_APPEND, 0644);
         if (lf >= 0) {
             dup2(lf, 1);
             dup2(lf, 2);
@@ -5910,29 +5975,57 @@ static void store_fetch_start(void) {
             dup2(dn, 0);
             if (dn > 0) close(dn);
         }
-        execl(ROOT "/store_get", "store_get", STORE_CATALOG_URL, STORE_TMP, (char *)NULL);
+        execl(ROOT "/store_get", "store_get", url, tmp,
+              src == STORE_SRC_GH ? "20" : "30", (char *)NULL);
         _exit(127);
     }
     setpgid(p, p);
-    store_fetch_pid = p;
-    store_loading = 1;
+    *pp = p;
+    store_update_loading();
     snprintf(store_status, sizeof store_status, "正在获取应用列表");
     dirty = 1;
-    logmsg("store fetch pid=%d", (int)p);
+    logmsg("store fetch src=%d pid=%d", src, (int)p);
 }
-static void store_fetch_done(int st) {
-    store_loading = 0;
+static void store_fetch_start(void) {
+    store_fetch_start_src(STORE_SRC_XS);
+    store_fetch_start_src(STORE_SRC_GH);
+}
+static void store_fetch_done_src(int st, int src) {
+    const char *tmp = src == STORE_SRC_GH ? STORE_GH_TMP : STORE_TMP;
+    const char *json = src == STORE_SRC_GH ? STORE_GH_JSON : STORE_JSON;
+    const char *nm = src == STORE_SRC_GH ? "GitHub" : "翔速";
     struct stat sb;
-    if (WIFEXITED(st) && WEXITSTATUS(st) == 0 && stat(STORE_TMP, &sb) == 0 &&
+    int ok = 0;
+    if (WIFEXITED(st) && WEXITSTATUS(st) == 0 && stat(tmp, &sb) == 0 &&
         sb.st_size > 64) {
-        rename(STORE_TMP, STORE_JSON);
-        if (store_parse_file(STORE_JSON) >= 0) store_status[0] = 0;
-        else snprintf(store_status, sizeof store_status, "应用列表解析失败");
+        rename(tmp, json);
+        if (store_parse_file_src(json, src) >= 0) {
+            ok = 1;
+        } else {
+            snprintf(store_status, sizeof store_status, "%s列表解析失败", nm);
+        }
     } else {
-        snprintf(store_status, sizeof store_status, "网络错误");
+        snprintf(store_status, sizeof store_status, "%s网络错误", nm);
     }
+    if (src == STORE_SRC_GH) {
+        if (ok) {
+            store_gh_try = 0;
+            if (store_fetch_pid <= 0 && store_gh_pid <= 0) store_status[0] = 0;
+        } else {
+            int n = (int)(sizeof(STORE_GH_URLS) / sizeof(STORE_GH_URLS[0]));
+            store_gh_try++;
+            if (store_gh_try < n) {
+                store_fetch_start_src(STORE_SRC_GH);
+            } else {
+                store_gh_try = 0;
+            }
+        }
+    } else if (ok) {
+        if (store_fetch_pid <= 0 && store_gh_pid <= 0) store_status[0] = 0;
+    }
+    store_update_loading();
     dirty = 1;
-    logmsg("store fetch done status=%d apps=%d", st, store_count);
+    logmsg("store fetch done src=%d status=%d apps=%d", src, st, store_count);
 }
 static void store_read_status(void) {
     FILE *f = fopen(STORE_STATUS, "r");
@@ -6022,10 +6115,18 @@ static void store_tick(void) {
 static void store_page_open(void) {
     struct stat sb;
     if (stat(STORE_JSON, &sb) == 0) {
-        store_parse_file(STORE_JSON);
-        if (time(NULL) - sb.st_mtime > 3600 && store_fetch_pid < 0) store_fetch_start();
+        store_parse_file_src(STORE_JSON, STORE_SRC_XS);
+        if (time(NULL) - sb.st_mtime > 3600 && store_fetch_pid < 0)
+            store_fetch_start_src(STORE_SRC_XS);
     } else if (store_fetch_pid < 0) {
-        store_fetch_start();
+        store_fetch_start_src(STORE_SRC_XS);
+    }
+    if (stat(STORE_GH_JSON, &sb) == 0) {
+        store_parse_file_src(STORE_GH_JSON, STORE_SRC_GH);
+        if (time(NULL) - sb.st_mtime > 3600 && store_gh_pid < 0)
+            store_fetch_start_src(STORE_SRC_GH);
+    } else if (store_gh_pid < 0) {
+        store_fetch_start_src(STORE_SRC_GH);
     }
     ui_view = 14;
     dirty = 1;
@@ -6421,7 +6522,10 @@ static void reap_children(void) {
             logmsg("ai helper exit");
         } else if (p == store_fetch_pid) {
             store_fetch_pid = -1;
-            store_fetch_done(st);
+            store_fetch_done_src(st, STORE_SRC_XS);
+        } else if (p == store_gh_pid) {
+            store_gh_pid = -1;
+            store_fetch_done_src(st, STORE_SRC_GH);
         } else if (p == store_install_pid) {
             store_install_pid = -1;
             store_read_status();
@@ -8362,8 +8466,11 @@ static void api_config(int fd, const char *body) {
     http_json(fd, 200, "{\"ok\":true}");
 }
 static void api_store(int fd, int force) {
-    if (!store_loaded) store_parse_file(STORE_JSON);
-    if ((force || !store_loaded) && store_fetch_pid < 0) store_fetch_start();
+    if (!store_loaded) store_load_cached();
+    if (force || (store_count == 0 && !store_loading)) {
+        if (store_fetch_pid < 0) store_fetch_start_src(STORE_SRC_XS);
+        if (store_gh_pid < 0) store_fetch_start_src(STORE_SRC_GH);
+    }
     Str s = {0};
     str_add(&s, "{\"loading\":");
     str_add(&s, store_loading ? "true" : "false");
@@ -8371,6 +8478,8 @@ static void api_store(int fd, int force) {
     str_json(&s, store_installing);
     str_add(&s, ",\"status\":");
     str_json(&s, store_status);
+    str_printf(&s, ",\"sources\":{\"xiangsu\":%d,\"github\":%d}",
+               store_xs_count, store_gh_count);
     str_add(&s, ",\"apps\":[");
     for (int i = 0; i < store_count; i++) {
         StoreApp *a = &store_apps[i];
@@ -8385,6 +8494,8 @@ static void api_store(int fd, int force) {
         str_json(&s, a->summary);
         str_add(&s, ",\"category\":");
         str_json(&s, a->category);
+        str_add(&s, ",\"source\":");
+        str_json(&s, a->source == STORE_SRC_GH ? "github" : "xiangsu");
         str_add(&s, ",\"version\":");
         str_json(&s, a->version);
         str_add(&s, ",\"minPanelVersion\":");
@@ -10244,7 +10355,7 @@ int main(void) {
         return 1;
     }
     logmsg("http listening on %d", port_num);
-    store_parse_file(STORE_JSON);
+    store_load_cached();
     app_list_scan();
     draw_boot_splash();
     for (int si = 0; si < 24; si++) {
