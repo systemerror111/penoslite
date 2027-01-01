@@ -393,6 +393,8 @@ typedef struct {
 } AppEntry;
 static AppEntry app_list[MAX_APP_ENTRIES];
 static int app_count = 0;
+static char app_order[MAX_APP_ENTRIES][64];
+static int app_order_count = 0;
 static int app_page = 0;
 static int apps_scroll = 0;
 static void app_list_scan(void);
@@ -2227,7 +2229,7 @@ static void store_draw_src_badge(int x, int y, int w, int h, int src) {
     uint32_t fill = src == STORE_SRC_GH ? 0xD7E3FF : 0xE8DEF8;
     uint32_t fg = src == STORE_SRC_GH ? 0x174EA6 : 0x1D1B20;
     fb_round_rect(x, y, w, h, h / 2, fill);
-    const char *lbl = src == STORE_SRC_GH ? "xs源" : "翔速";
+    const char *lbl = src == STORE_SRC_GH ? "GitHub" : "xs源";
     int tw = fb_text_mixed_width(lbl);
     fb_text_mixed(x + (w - tw) / 2, y + 1, lbl, fg);
 }
@@ -2252,7 +2254,7 @@ static void draw_store_page(void) {
                  store_installing);
     else if (store_status[0]) snprintf(st, sizeof st, "%s", store_status);
     else if (store_count > 0)
-        snprintf(st, sizeof st, "共 %d 个 翔速%d xs源%d", store_count,
+        snprintf(st, sizeof st, "共 %d 个 xs源%d GitHub%d", store_count,
                  store_xs_count, store_gh_count);
     else snprintf(st, sizeof st, "暂无应用，点刷新重试");
     draw_mixed_clip(10, 31, st, ui_w - 20, store_loading ? C_MUTED : C_TEXT);
@@ -5234,6 +5236,19 @@ static int app_path_id(const char *id, char *out, size_t n) {
     else snprintf(out, n, "%s/apps/%s/1.0.2/app", ROOT, id);
     return access(out, X_OK) == 0 ? 0 : -1;
 }
+static void app_order_load(void) {
+    app_order_count = 0;
+    FILE *f = fopen(ROOT "/config/app_order", "r");
+    if (!f) return;
+    char line[80];
+    while (app_order_count < MAX_APP_ENTRIES && fgets(line, sizeof line, f)) {
+        line[strcspn(line, "\r\n")] = 0;
+        if (!line[0]) continue;
+        snprintf(app_order[app_order_count], sizeof app_order[0], "%s", line);
+        app_order_count++;
+    }
+    fclose(f);
+}
 static void app_list_scan(void) {
     app_count = 0;
     DIR *d = opendir(ROOT "/apps");
@@ -5277,6 +5292,29 @@ static void app_list_scan(void) {
                 app_list[i] = app_list[j];
                 app_list[j] = t;
             }
+    app_order_load();
+    if (app_order_count > 0) {
+        AppEntry tmp[MAX_APP_ENTRIES];
+        int tc = 0;
+        for (int oi = 0; oi < app_order_count && tc < MAX_APP_ENTRIES; oi++) {
+            for (int i = 0; i < app_count; i++) {
+                if (strcmp(app_list[i].id, app_order[oi]) != 0) continue;
+                int used = 0;
+                for (int k = 0; k < tc; k++)
+                    if (!strcmp(tmp[k].id, app_list[i].id)) { used = 1; break; }
+                if (!used) tmp[tc++] = app_list[i];
+                break;
+            }
+        }
+        for (int i = 0; i < app_count && tc < MAX_APP_ENTRIES; i++) {
+            int used = 0;
+            for (int k = 0; k < tc; k++)
+                if (!strcmp(tmp[k].id, app_list[i].id)) { used = 1; break; }
+            if (!used) tmp[tc++] = app_list[i];
+        }
+        app_count = tc;
+        memcpy(app_list, tmp, sizeof(AppEntry) * (size_t)app_count);
+    }
     if (app_page >= apps_page_count()) app_page = 0;
     logmsg("apps scan count=%d", app_count);
 }
@@ -5943,7 +5981,7 @@ static void store_fetch_start_src(int src) {
         int n = (int)(sizeof(STORE_GH_URLS) / sizeof(STORE_GH_URLS[0]));
         url = STORE_GH_URLS[store_gh_try % n];
     }
-    const char *nm = src == STORE_SRC_GH ? "xs源" : "翔速";
+    const char *nm = src == STORE_SRC_GH ? "GitHub" : "xs源";
     unlink(tmp);
     pid_t p = fork();
     if (p < 0) {
@@ -9148,6 +9186,65 @@ static void api_apps(int fd) {
     http_json(fd, 200, s.p);
     free(s.p);
 }
+static void api_app_order(int fd) {
+    app_list_scan();
+    Str s = {0};
+    str_add(&s, "{\"apps\":[");
+    int first = 1;
+    for (int i = 0; i < app_count; i++) {
+        if (!strcmp(app_list[i].id, "dict")) continue;
+        if (!first) str_add(&s, ",");
+        first = 0;
+        str_add(&s, "{\"id\":");
+        str_json(&s, app_list[i].id);
+        str_add(&s, ",\"name\":");
+        str_json(&s, app_list[i].name);
+        str_add(&s, "}");
+    }
+    str_add(&s, "]}");
+    http_json(fd, 200, s.p);
+    free(s.p);
+}
+static void api_app_order_set(int fd, const char *body) {
+    char val[4096] = "";
+    if (kv_get(body, "order", val, sizeof val) != 0) {
+        err_json(fd, 400, "missing order");
+        return;
+    }
+    char tmp[PATH_MAX], dst[PATH_MAX];
+    snprintf(tmp, sizeof tmp, ROOT "/config/app_order.new");
+    snprintf(dst, sizeof dst, ROOT "/config/app_order");
+    FILE *f = fopen(tmp, "w");
+    if (!f) {
+        err_json(fd, 500, "write failed");
+        return;
+    }
+    int n = 0;
+    char *p = val;
+    while (*p && n < MAX_APP_ENTRIES) {
+        char *comma = strchr(p, ',');
+        size_t l = comma ? (size_t)(comma - p) : strlen(p);
+        while (l > 0 && (*p == ' ' || *p == '\t')) { p++; l--; }
+        while (l > 0 && (p[l - 1] == ' ' || p[l - 1] == '\t')) l--;
+        if (l > 0 && l < 64) {
+            char id[64];
+            memcpy(id, p, l);
+            id[l] = 0;
+            if (safe_name(id) && strcmp(id, "dict") != 0) {
+                fprintf(f, "%s\n", id);
+                n++;
+            }
+        }
+        if (!comma) break;
+        p = comma + 1;
+    }
+    fclose(f);
+    rename(tmp, dst);
+    app_list_scan();
+    dirty = 1;
+    logmsg("app order saved n=%d", n);
+    http_json(fd, 200, "{\"ok\":true}");
+}
 static void api_app_launch(int fd, const char *query) {
     char id[80] = "";
     if (kv_get(query, "id", id, sizeof id) != 0 || !safe_name(id)) {
@@ -10086,6 +10183,8 @@ static void handle_client(int fd) {
             handle_ocl_file(fd, query);
         } else if (!strcmp(path, "/api/apps")) {
             api_apps(fd);
+        } else if (!strcmp(path, "/api/app_order")) {
+            api_app_order(fd);
         } else if (!strcmp(path, "/media")) {
             char dir[32] = "", name[256] = "", inl[8] = "";
             kv_get(query, "dir", dir, sizeof dir);
@@ -10256,6 +10355,8 @@ static void handle_client(int fd) {
             api_app_launch(fd, query);
         } else if (!strcmp(path, "/api/app/uninstall")) {
             api_app_uninstall(fd, query);
+        } else if (!strcmp(path, "/api/app_order")) {
+            api_app_order_set(fd, body_pre);
         } else if (!strcmp(path, "/api/wifi/open")) {
             ui_view = 5;
             dirty = 1;

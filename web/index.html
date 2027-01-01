@@ -141,7 +141,7 @@ input[type=range]{flex:1;accent-color:var(--primary)}
       <div class="store-head">
         <div>
           <div style="font-weight:800;font-size:16px">应用商店</div>
-          <div class="hint" style="margin-top:2px">来自 Xiangsu 源 + PenOS GitHub 源（store 分支 xs.json，经 ghproxy.net 镜像），安装包由笔端直接下载并校验 SHA-256。</div>
+          <div class="hint" style="margin-top:2px">来自 xs源（原翔速）+ PenOS GitHub 源（store 分支 xs.json，经 ghproxy.net 镜像），安装包由笔端直接下载并校验 SHA-256。</div>
         </div>
         <button class="ghost small" id="store-refresh">刷新</button>
       </div>
@@ -395,6 +395,14 @@ input[type=range]{flex:1;accent-color:var(--primary)}
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
+        <label style="margin:0">应用顺序（笔端应用页）</label>
+        <button class="primary small" id="order-save">保存顺序</button>
+      </div>
+      <div class="list" id="order-list"></div>
+      <div class="hint" style="margin-top:8px">用 ↑ ↓ 调整已安装应用在笔端应用页的排列顺序；点「保存顺序」立即生效（查词固定在功能页，不受影响）。</div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
         <label style="margin:0">安装包（media/packages）</label>
         <button class="ghost small" id="pkg-refresh">刷新</button>
       </div>
@@ -576,7 +584,7 @@ input[type=range]{flex:1;accent-color:var(--primary)}
       if (b.dataset.tab === 'files' && loadFilesFn) loadFilesFn();
       if (b.dataset.tab === 'store' && loadStoreFn) loadStoreFn(false);
       if (b.dataset.tab === 'sched' && loadSchedule) loadSchedule();
-      if (b.dataset.tab === 'apps') { loadApps(); loadPkgs(); }
+      if (b.dataset.tab === 'apps') { loadApps(); loadPkgs(); loadOrder(); }
       if (b.dataset.tab === 'settings') { settingsDirty = false; refreshStatus(); if (loadWeather) loadWeather(false); }
     };
   });
@@ -747,7 +755,7 @@ input[type=range]{flex:1;accent-color:var(--primary)}
       var title = document.createElement('div'); title.className = 'title';
       var nm = document.createElement('span'); nm.textContent = a.name || a.id;
       title.appendChild(nm);
-      var stg = document.createElement('span'); stg.className = 'tag'; stg.textContent = a.source === 'github' ? 'xs源' : '翔速源'; title.appendChild(stg);
+      var stg = document.createElement('span'); stg.className = 'tag'; stg.textContent = a.source === 'github' ? 'GitHub源' : 'xs源'; title.appendChild(stg);
       if (a.category) { var tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = a.category; title.appendChild(tg); }
       if (a.minPanelVersion) { var tg2 = document.createElement('span'); tg2.className = 'tag'; tg2.textContent = '≥' + a.minPanelVersion; title.appendChild(tg2); }
       var desc = document.createElement('div'); desc.className = 'desc'; desc.textContent = a.summary || '';
@@ -1384,6 +1392,43 @@ input[type=range]{flex:1;accent-color:var(--primary)}
       });
     }).catch(function (e) { box.textContent = '加载失败：' + e.message; });
   }
+  var appOrder = [];
+  function renderOrder() {
+    var box = $('#order-list');
+    if (!box) return;
+    box.textContent = '';
+    appOrder.forEach(function (a, i) {
+      var row = document.createElement('div'); row.className = 'item';
+      var nm = document.createElement('div'); nm.className = 'name';
+      nm.textContent = (i + 1) + '. ' + (a.name || a.id) + '  (' + a.id + ')';
+      var act = document.createElement('div'); act.className = 'actions';
+      var up = document.createElement('button'); up.className = 'small'; up.textContent = '↑';
+      up.disabled = (i === 0);
+      up.onclick = function () { if (i > 0) { var t = appOrder[i - 1]; appOrder[i - 1] = appOrder[i]; appOrder[i] = t; renderOrder(); } };
+      var dn = document.createElement('button'); dn.className = 'small'; dn.textContent = '↓';
+      dn.disabled = (i === appOrder.length - 1);
+      dn.onclick = function () { if (i < appOrder.length - 1) { var t = appOrder[i + 1]; appOrder[i + 1] = appOrder[i]; appOrder[i] = t; renderOrder(); } };
+      act.appendChild(up); act.appendChild(dn);
+      row.appendChild(nm); row.appendChild(act);
+      box.appendChild(row);
+    });
+  }
+  function loadOrder() {
+    api('/api/app_order').then(function (d) {
+      appOrder = d.apps || [];
+      renderOrder();
+    }).catch(function (e) { toast('读取应用顺序失败：' + e.message, 3000); });
+  }
+  var orderSaveBtn = $('#order-save');
+  if (orderSaveBtn) orderSaveBtn.onclick = function () {
+    var ids = appOrder.map(function (a) { return a.id; });
+    api('/api/app_order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'order=' + ids.join(',')
+    }).then(function () { toast('应用顺序已保存'); loadApps(); })
+      .catch(function (e) { toast('保存失败：' + e.message, 3000); });
+  };
   function loadPkgs() {
     var box = $('#pkg-list');
     if (!box) return;
@@ -1417,6 +1462,7 @@ input[type=range]{flex:1;accent-color:var(--primary)}
       refreshStatus();
       if (d.busy && n < 80) { setTimeout(function () { pollPkg(n + 1); }, 500); return; }
       loadApps();
+  loadOrder();
       if (st && !d.status) st.textContent = '完成';
     }).catch(function () { if (n < 80) setTimeout(function () { pollPkg(n + 1); }, 500); });
   }

@@ -13,12 +13,12 @@ http://<笔屏首页显示的 IP>:8080
 
 ## 已实现
 
-## 双源应用商店（翔速 + GitHub）
+## 双源应用商店（xs源 + GitHub源）
 
 - 翔速源：`https://xiangsudev.cn/plugin-center/api/pen_apps.json`
-- **xs源**：`https://raw.githubusercontent.com/systemerror111/penoslite/store/xs.json`
+- **GitHub源**：`https://raw.githubusercontent.com/systemerror111/penoslite/store/xs.json`
   （本仓库 `store` 分支；笔端经 `ghproxy.net` 镜像拉取，失败自动回退 `gh-proxy.com` / raw；当前含 10 个 papp）
-- 笔端商店与网页商店合并显示两个源，每行带 `翔速` / `GitHub` 来源标签，状态栏显示两源数量；
+- 笔端商店与网页商店合并显示两个源，每行带 `翔速` / `GitHub` 来源标签，状态栏显示两源数量；网页「应用 → 应用顺序」可 ↑↓ 排列笔端应用页顺序并保存；
 - 安装包仍由笔端下载并校验 SHA-256；网页 `/api/store` 返回每个应用的 `source` 与 `sources` 数量；
 - 发布方法见 `docs/store-source.md`；`store` 分支内容由 `tools/make_store_branch.py` 生成。
 

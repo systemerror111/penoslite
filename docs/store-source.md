@@ -1,11 +1,11 @@
-# xs源（GitHub 软件源，`store` 分支）
+# 双源应用商店（xs源 + GitHub源）
 
 PenOS Lite 应用商店同时显示两个软件源：
 
 | 源（显示标签） | 目录地址 | 说明 |
 | --- | --- | --- |
-| 翔速源 | `https://xiangsudev.cn/plugin-center/api/pen_apps.json` | 原有 Xiangsu 插件中心 |
-| **xs源** | `https://raw.githubusercontent.com/systemerror111/penoslite/store/xs.json` | 本仓库 `store` 分支 |
+| **xs源**（原翔速） | `https://xiangsudev.cn/plugin-center/api/pen_apps.json` | 原有 Xiangsu 插件中心 |
+| **GitHub源** | `https://raw.githubusercontent.com/systemerror111/penoslite/store/xs.json` | 本仓库 `store` 分支 |
 
 笔端通过镜像拉取 xs源，按顺序回退：
 
@@ -20,8 +20,8 @@ PenOS Lite 应用商店同时显示两个软件源：
 ## 笔端表现
 
 - 应用页第 1/4 页「商店」或网页「商店」标签：两个源的目录并行拉取、合并显示；
-- 每行来源标签：`翔速`（淡紫）/ `xs源`（淡蓝）；
-- 状态栏：`共 N 个 翔速a xs源b`；
+- 每行来源标签：`xs源`（淡紫）/ `GitHub`（淡蓝）；
+- 状态栏：`共 N 个 xs源a GitHubb`；
 - 安装流程不变：`store_install.sh <id> <version> <downloadUrl> <sha256>` 下载 → 校验 SHA-256 →
   解包 → 校验 manifest id/version → 安装到 `/sys_data/panel/apps/<id>/<version>/`；
 - 目录缓存：`/tmp/pen_store.json`（翔速）、`/tmp/pen_store_gh.json`（xs源），重启后首次进商店拉取；
@@ -61,3 +61,12 @@ PenOS Lite 应用商店同时显示两个软件源：
 - 下载器 `tools/store_get.c`（https、可选超时参数、校验 HTTP 200）；
 - 源码分支内容生成脚本 `tools/make_store_branch.py`；
 - Web `web/index.html` 商店标签显示来源标签与两源数量。
+
+## 网页应用顺序
+
+网页「应用 → 应用顺序（笔端应用页）」可用 ↑ ↓ 调整已安装应用在笔端应用页的先后顺序，点「保存顺序」立即生效：
+
+- 存储：`/sys_data/panel/config/app_order`（每行一个应用 id，最新在前）；
+- 笔端：`app_list_scan()` 读取该文件重排 `app_list`，应用页按此顺序显示；未列出的应用按 id 排后；
+- 接口：`GET /api/app_order` → `{"apps":[{"id","name"}...]}`（当前顺序，不含 dict），
+  `POST /api/app_order`（body `order=id1,id2,...`）保存并重排。
