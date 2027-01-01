@@ -1,0 +1,118 @@
+{
+  "schema": 2,
+  "source": "xs源",
+  "baseUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/",
+  "updated": "2027-01-01",
+  "apps": [
+    {
+      "id": "baseconv",
+      "name": "进制转换",
+      "summary": "十进制 / 十六进制 / 二进制互转",
+      "category": "工具",
+      "latestVersion": "1.0.0",
+      "minPanelVersion": "0.14.0",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/baseconv-1.0.0.papp",
+      "sha256": "04c4fbf0e8886055c65b3388265df45d053b71d12e9100536ef8c263f5c8ce47",
+      "size": 440395
+    },
+    {
+      "id": "calendar",
+      "name": "日历",
+      "summary": "月历视图，今天高亮，可翻月",
+      "category": "工具",
+      "latestVersion": "1.0.0",
+      "minPanelVersion": "0.14.0",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/calendar-1.0.0.papp",
+      "sha256": "ed894fd8a034d5eb3cd92bb345b4812c8eb10061d4b31befd08cbb959261cd96",
+      "size": 468908
+    },
+    {
+      "id": "habits",
+      "name": "习惯打卡",
+      "summary": "喝水/阅读/运动/早起每日打卡，数据按天保存",
+      "category": "生活",
+      "latestVersion": "1.0.0",
+      "minPanelVersion": "0.14.0",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/habits-1.0.0.papp",
+      "sha256": "0d47a51d5716d4d607c1b875144bece40a1d5ece626eedcd775850d9ddf7578a",
+      "size": 509615
+    },
+    {
+      "id": "metronome",
+      "name": "节拍器",
+      "summary": "40-240 BPM 节拍器，四拍指示灯 + 滴答声",
+      "category": "工具",
+      "latestVersion": "1.0.0",
+      "minPanelVersion": "0.14.0",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/metronome-1.0.0.papp",
+      "sha256": "3667c09c177c86ea1bc53f43793a12fa331e94e8661700a4368401226e1d1696",
+      "size": 477981
+    },
+    {
+      "id": "sketch",
+      "name": "画板",
+      "summary": "触屏涂鸦、5 种颜色、清空",
+      "category": "工具",
+      "latestVersion": "1.0.0",
+      "minPanelVersion": "0.14.0",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/sketch-1.0.0.papp",
+      "sha256": "4e0f944fec40f4160650e151efabcd13c48d41417912f2c91eb696d7efffe31e",
+      "size": 409825
+    },
+    {
+      "id": "stopwatch",
+      "name": "秒表",
+      "summary": "毫秒级计时、暂停、单圈、重置",
+      "category": "工具",
+      "latestVersion": "1.0.0",
+      "minPanelVersion": "0.14.0",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/stopwatch-1.0.0.papp",
+      "sha256": "258b5f225841e7e140de076a0cf9ad6199c1a28ad1ef74fc56039993117618d6",
+      "size": 449844
+    },
+    {
+      "id": "sysinfo",
+      "name": "系统信息",
+      "summary": "电量、温度、运行时间、内存、存储、网络",
+      "category": "系统",
+      "latestVersion": "1.0.0",
+      "minPanelVersion": "0.14.0",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/sysinfo-1.0.0.papp",
+      "sha256": "a52e6423f29ddf3fa23948d6583390304c83e49d621b0d982ea2786cfc52ebaa",
+      "size": 501234
+    },
+    {
+      "id": "timer",
+      "name": "倒计时",
+      "summary": "1/3/5/10/25 分钟倒计时，到点响铃提示",
+      "category": "工具",
+      "latestVersion": "1.0.0",
+      "minPanelVersion": "0.14.0",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/timer-1.0.0.papp",
+      "sha256": "5fe0568db3dfcef5eda3db7aeec05ebee2deed6702fa9ff2bace5c3ccacb8320",
+      "size": 479685
+    },
+    {
+      "id": "unitconvert",
+      "name": "单位换算",
+      "summary": "长度、重量、温度单位互转",
+      "category": "工具",
+      "latestVersion": "1.0.0",
+      "minPanelVersion": "0.14.0",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/unitconvert-1.0.0.papp",
+      "sha256": "fd53c23f9835c37d10c00d050c98a8250cbe58ae6b2838c9b7a3d2967ad79bc1",
+      "size": 460805
+    },
+    {
+      "id": "worldclock",
+      "name": "世界时钟",
+      "summary": "北京、东京、伦敦、纽约实时时间",
+      "category": "工具",
+      "latestVersion": "1.0.0",
+      "minPanelVersion": "0.14.0",
+      "downloadUrl": "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/papps/worldclock-1.0.0.papp",
+      "sha256": "b78aa2303aac707a619b358163937267b6ed7165e12829956c55ebe7d7313c00",
+      "size": 460688
+    }
+  ]
+}
