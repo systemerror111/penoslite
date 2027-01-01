@@ -46,7 +46,7 @@
 
 static uint8_t *pui_fb = NULL;
 static int pui_fd = -1;
-static int pui_fb_w = 0, pui_fb_h = 0, pui_stride = 0, pui_rot = 0;
+static int pui_fb_w = 0, pui_fb_h = 0, pui_stride = 0, pui_rot = 0, pui_fb_virtual_h = 0;
 static size_t pui_size = 0;
 
 static inline uint16_t pui_rgb565(uint32_t rgb) {
@@ -67,7 +67,14 @@ static int pui_open_fb(void) {
     pui_fb_h = v.yres;
     pui_stride = v.xres_virtual * (v.bits_per_pixel / 8);
     pui_rot = (pui_fb_w == 170 && pui_fb_h == 560);
+    pui_fb_virtual_h = v.yres_virtual;
     pui_size = (size_t)pui_stride * (size_t)pui_fb_h;
+    {
+        struct fb_fix_screeninfo f;
+        memset(&f, 0, sizeof f);
+        if (ioctl(pui_fd, FBIOGET_FSCREENINFO, &f) == 0 && f.smem_len > pui_size)
+            pui_size = (size_t)f.smem_len;
+    }
     pui_fb = mmap(NULL, pui_size, PROT_READ | PROT_WRITE, MAP_SHARED, pui_fd, 0);
     if (pui_fb == MAP_FAILED) {
         pui_fb = NULL;
@@ -87,7 +94,24 @@ static int pui_open_fb(void) {
 }
 
 static void pui_flush(void) {
-    if (pui_fb) msync(pui_fb, pui_size, MS_ASYNC);
+    if (!pui_fb) return;
+    /* Mirror page 0 -> page 1 and pan to page 0, exactly like the panel's fb_present().
+     * This guarantees the app frame is visible regardless of which fb page the driver shows. */
+    {
+        size_t buf_bytes = (size_t)pui_stride * (size_t)pui_fb_h;
+        if (pui_fb_virtual_h >= pui_fb_h * 2 && pui_size >= buf_bytes * 2) {
+            memcpy(pui_fb + buf_bytes, pui_fb, buf_bytes);
+        }
+    }
+    msync(pui_fb, pui_size, MS_ASYNC);
+    if (pui_fd >= 0) {
+        struct fb_var_screeninfo v;
+        memset(&v, 0, sizeof v);
+        if (ioctl(pui_fd, FBIOGET_VSCREENINFO, &v) == 0) {
+            v.yoffset = 0;
+            ioctl(pui_fd, FBIOPAN_DISPLAY, &v);
+        }
+    }
 }
 
 static void pui_close_fb(void) {
