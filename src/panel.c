@@ -95,7 +95,7 @@ static const HomeTile HOME_TILES[] = {
     {422, 98, 130, 58, 9, 8, "应用"},
 };
 #define HOME_TILES_COUNT ((int)(sizeof(HOME_TILES) / sizeof(HOME_TILES[0])))
-#define PANEL_MODEL "D2"
+#define PANEL_MODEL "作业帮词典笔D2"
 #define MAX_MUSIC_TRACKS 64
 #define MUSIC_LINE_CHARS 34
 #define SNAKE_W 28
@@ -3470,12 +3470,12 @@ static void draw_lock_page(void) {
         localtime_r(&t, &tm);
         char tb[16];
         snprintf(tb, sizeof tb, "%02d%02d", tm.tm_hour, tm.tm_min);
-        int scale = 10;
-        int w = (int)strlen(tb) * 6 * scale;
+        int cell_h = 100;
+        int w = (int)strlen(tb) * (DIG_W * cell_h / DIG_H);
         int x = (ui_w - w) / 2;
-        int y = (ui_h - 7 * scale) / 2;
-        fb_text(x + 3, y + 3, tb, scale, 0x0A2A40);
-        fb_text(x, y, tb, scale, C_WHITE);
+        int y = (ui_h - cell_h) / 2;
+        draw_digits_str(x + 3, y + 3, tb, cell_h, 0x0A2A40);
+        draw_digits_str(x, y, tb, cell_h, C_WHITE);
         return;
     }
     fb_blend_rect(0, 0, ui_w, ui_h, 0x0A2A40, 120);
@@ -4366,7 +4366,7 @@ static void draw_settings_page(void) {
     fb_text(312, 86, "-", 4, C_WHITE);
     fb_text(372, 86, "+", 4, C_WHITE);
     fb_text_cn(40, 132, "型号", 1, C_MUTED);
-    fb_text(100, 134, PANEL_MODEL, 3, C_ACCENT);
+    fb_text_mixed(100, 134, PANEL_MODEL, C_ACCENT);
     draw_mixed_button(160, 128, 120, 30, "截图", C_ACCENT2, C_TEXT);
     fb_blend_rect(300, 128, 120, 30, C_ACCENT, 255);
     fb_text(318, 134, "WiFi", 2, C_WHITE);

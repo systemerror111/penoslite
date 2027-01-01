@@ -1,6 +1,6 @@
-# PenOS Lite
+# 作业帮词典笔D2 · PenOS Lite
 
-适用于 **作业帮 S2 Pro 词典笔**（LomboTech N7，Linux 4.19，armv7l，glibc 2.25 armhf，560×170 屏幕）的
+适用于 **作业帮词典笔 D2**（LomboTech N7，Linux 4.19，armv7l，glibc 2.25 armhf，560×170 屏幕）的
 轻量第三方桌面/应用面板。不刷 bootloader、不动系统分区，只写 `/data/pre_run.sh`、`/sys_data/panel/**`、`/tmp`，
 随时可恢复原厂系统。
 
@@ -14,6 +14,7 @@
 
 - [功能特性](#功能特性)
 - [快速开始](#快速开始)
+- [刷入教程](docs/install-guide.md)
 - [从源码构建](#从源码构建)
 - [仓库结构](#仓库结构)
 - [OCL 表盘扩展](#ocl-表盘扩展)
@@ -33,7 +34,7 @@
 - **控制中心**：主页下滑，WiFi / 电筒 / 截图 / 锁定 / 待机 5 个带图标的 MD3 磁贴 + 亮度/音量滑条
 - **小组件**：主页上滑进入（Xiangsu PenOS 组件协议，`PAPP_WIDGET_OUT` JSON），双击卡片打开应用、下滑返回
   已实测：单词卡「今日复习」、课程表（text/metric 布局）；`render=native` 组件（B 站、计算器）会被跳过
-- **锁屏 / PIN**：锁屏页、PIN 输入、双击亮屏；10 秒无操作自动息屏（`auto_off`，可在网页/笔端设置开关）
+- **锁屏 / PIN**：锁屏页（大号时间与时钟页同款抗锯齿数字字体）、PIN 输入、双击亮屏；10 秒无操作自动息屏（`auto_off`，可在网页/笔端设置开关）
 - **字体**：默认 **HarmonyOS Sans SC Black** 抗锯齿字库（24px 界面字、16px 汉字 2.1 万字、ASCII、时钟大数字）；
   网页「设置 → 字体」可上传 `.ttf/.otf/.woff/.woff2`（浏览器栅格化为 PNF1 alpha 字库）并随时恢复默认
 - **时钟颜色**：网页取色器设置 `clock_color`；时间显示为连写数字（如 `2235`，无冒号）
@@ -65,7 +66,8 @@
 ## 快速开始
 
 ### 方式一：使用发布包
-1. 下载 `penos-lite-0.13-all.zip`（包含 `penos-lite/` 源码/脚本/构建产物与 `tools/` 安装工具）；
+1. 下载 `作业帮词典笔D2-penos-lite-0.13.zip`（包含 `penos-lite/` 源码/脚本/构建产物与 `tools/` 安装工具）；
+   **完整图文步骤见 [刷入教程 docs/install-guide.md](docs/install-guide.md)**
 2. Windows 连接笔（ADB 可用）后运行 `penos-lite\scripts\install.ps1`，或在开发机运行
    `tools\...` 内脚本；也可把 `penos-lite` 目录推送到笔的 `/tmp/penos-lite` 后执行
    `sh /tmp/penos-lite/install.sh`（末尾出现 `INSTALL_OK`）再 `adb reboot`；
@@ -153,6 +155,7 @@ tools/          oclrender 源码（tools/oclrender/）与字库/构建脚本（�
 - **相机未接入**：厂商 `video_capture` 原始帧无 AE/AWB（过曝/偏色），`video_preview` 走 DRM overlay 无法从 fb 读取；
   自写 V4L2（`/dev/video3/4`）可 REQBUFS/STREAMON 但拿不到帧；需要继续逆向原厂 ISP/相机通路
 - **OCR** 只在原厂 App / 词典 App 内，无命令行接口
+- **设置模式临时 WiFi / 手机自动弹出 WebUI** 未实现：设备仅有 `udhcpd`，缺 `hostapd/dnsmasq/iw`，WiFi AP 模式未验证，captive portal 还需 DHCP/DNS/HTTP 重定向；当前仍用「同一 WiFi + 浏览器打开 http://IP:8080」
 - **原厂早期开机画面** 位于 boot/splash 分区，面板不改系统分区，故无法替换；面板启动后的画面可定制
 - **中文输入法** 未实现（笔端键盘仅英文；网页可中文输入并发送到笔端）
 - **OCL HTML 引擎（0.13）**：不支持 img/背景图、border/圆角绘制、完整 flex/grid、CSS 动画、渐变、iframe/音视频；
@@ -174,7 +177,7 @@ tools/          oclrender 源码（tools/oclrender/）与字库/构建脚本（�
 | 0.10 | 功能页+应用页合一 MD3E 大卡片、主页无边界大数字、小组件双击/下滑、自动息屏 |
 | 0.11 | 应用页回卡片式、设置开关（息屏/待机/锁屏）、时钟颜色、页面内翻页动画 |
 | 0.12 | OCL 表盘（时钟/锁屏）、PPK 规范 v2 |
-| 0.13 | 内置 QuickJS+LiteHTML `oclrender`（OCL HTML/CSS/JS 实时渲染）、默认 HarmonyOS Sans SC Black 全 alpha 字库、时间去掉冒号连写 |
+| 0.13 | 内置 QuickJS+LiteHTML `oclrender`（OCL HTML/CSS/JS 实时渲染）、默认 HarmonyOS Sans SC Black 全 alpha 字库、时间去掉冒号连写、锁屏时间改用时钟页大数字字体、型号更名为作业帮词典笔D2、新增刷入教程 |
 
 ## 字体与致谢
 

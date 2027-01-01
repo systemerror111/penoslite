@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$Out = ""
 )
 
@@ -6,7 +6,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $workspace = Split-Path -Parent $root
 if (-not $Out) {
-    $Out = Join-Path $workspace "penos-lite-0.13-all.zip"
+    $Out = Join-Path $workspace "作业帮词典笔D2-penos-lite-0.13.zip"
 }
 
 $stage = Join-Path $env:TEMP ("penos-lite-stage-" + [guid]::NewGuid().ToString("N"))

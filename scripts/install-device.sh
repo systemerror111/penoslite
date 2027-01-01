@@ -37,7 +37,9 @@ if [ -f "$T/ai_helper" ]; then
 fi
 if [ -f "$T/imgdec" ]; then
   install_atomic "$T/imgdec" "$P/imgdec" 755
-install_atomic "$T/oclrender" "$P/oclrender" 755
+fi
+if [ -f "$T/oclrender" ]; then
+  install_atomic "$T/oclrender" "$P/oclrender" 755
 fi
 if [ -f "$T/store_get" ]; then
   install_atomic "$T/store_get" "$P/store_get" 755
@@ -50,7 +52,9 @@ if [ -f "$T/ne_play.sh" ]; then
 fi
 if [ -f "$T/ppk_install.sh" ]; then
   install_atomic "$T/ppk_install.sh" "$P/ppk_install.sh" 755
-install_atomic "$T/ocl_install.sh" "$P/ocl_install.sh" 755
+fi
+if [ -f "$T/ocl_install.sh" ]; then
+  install_atomic "$T/ocl_install.sh" "$P/ocl_install.sh" 755
 fi
 
 if [ -f "$T/boot.sh" ]; then
