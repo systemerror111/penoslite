@@ -219,11 +219,11 @@ static int ttt_started = 0;
 
 /* ---------- store ---------- */
 #define STORE_CATALOG_URL "https://xiangsudev.cn/plugin-center/api/pen_apps.json"
-#define STORE_GH_CATALOG_URL "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/catalog.json"
+#define STORE_GH_CATALOG_URL "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/xs.json"
 static const char *STORE_GH_URLS[] = {
-    "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/catalog.json",
-    "https://gh-proxy.com/https://raw.githubusercontent.com/systemerror111/penoslite/store/catalog.json",
-    "https://raw.githubusercontent.com/systemerror111/penoslite/store/catalog.json",
+    "https://ghproxy.net/https://raw.githubusercontent.com/systemerror111/penoslite/store/xs.json",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/systemerror111/penoslite/store/xs.json",
+    "https://raw.githubusercontent.com/systemerror111/penoslite/store/xs.json",
 };
 #define STORE_JSON "/tmp/pen_store.json"
 #define STORE_TMP "/tmp/pen_store.tmp"
@@ -2227,7 +2227,7 @@ static void store_draw_src_badge(int x, int y, int w, int h, int src) {
     uint32_t fill = src == STORE_SRC_GH ? 0xD7E3FF : 0xE8DEF8;
     uint32_t fg = src == STORE_SRC_GH ? 0x174EA6 : 0x1D1B20;
     fb_round_rect(x, y, w, h, h / 2, fill);
-    const char *lbl = src == STORE_SRC_GH ? "GitHub" : "翔速";
+    const char *lbl = src == STORE_SRC_GH ? "xs源" : "翔速";
     int tw = fb_text_mixed_width(lbl);
     fb_text_mixed(x + (w - tw) / 2, y + 1, lbl, fg);
 }
@@ -2252,7 +2252,7 @@ static void draw_store_page(void) {
                  store_installing);
     else if (store_status[0]) snprintf(st, sizeof st, "%s", store_status);
     else if (store_count > 0)
-        snprintf(st, sizeof st, "共 %d 个 翔速%d GitHub%d", store_count,
+        snprintf(st, sizeof st, "共 %d 个 翔速%d xs源%d", store_count,
                  store_xs_count, store_gh_count);
     else snprintf(st, sizeof st, "暂无应用，点刷新重试");
     draw_mixed_clip(10, 31, st, ui_w - 20, store_loading ? C_MUTED : C_TEXT);
@@ -5943,7 +5943,7 @@ static void store_fetch_start_src(int src) {
         int n = (int)(sizeof(STORE_GH_URLS) / sizeof(STORE_GH_URLS[0]));
         url = STORE_GH_URLS[store_gh_try % n];
     }
-    const char *nm = src == STORE_SRC_GH ? "GitHub" : "翔速";
+    const char *nm = src == STORE_SRC_GH ? "xs源" : "翔速";
     unlink(tmp);
     pid_t p = fork();
     if (p < 0) {
@@ -5963,7 +5963,7 @@ static void store_fetch_start_src(int src) {
         if (fb_fd >= 0) close(fb_fd);
         char logp[PATH_MAX];
         snprintf(logp, sizeof logp, ROOT "/logs/%s",
-                 src == STORE_SRC_GH ? "store-gh.log" : "store.log");
+                 src == STORE_SRC_GH ? "store-xs.log" : "store.log");
         int lf = open(logp, O_WRONLY | O_CREAT | O_APPEND, 0644);
         if (lf >= 0) {
             dup2(lf, 1);
@@ -5993,7 +5993,7 @@ static void store_fetch_start(void) {
 static void store_fetch_done_src(int st, int src) {
     const char *tmp = src == STORE_SRC_GH ? STORE_GH_TMP : STORE_TMP;
     const char *json = src == STORE_SRC_GH ? STORE_GH_JSON : STORE_JSON;
-    const char *nm = src == STORE_SRC_GH ? "GitHub" : "翔速";
+    const char *nm = src == STORE_SRC_GH ? "xs源" : "翔速";
     struct stat sb;
     int ok = 0;
     if (WIFEXITED(st) && WEXITSTATUS(st) == 0 && stat(tmp, &sb) == 0 &&

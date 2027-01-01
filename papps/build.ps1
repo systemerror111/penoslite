@@ -5,7 +5,7 @@ $zig = Join-Path $ws "tools\zig\zig-x86_64-windows-0.17.1\zig.exe"
 $py = "C:\Users\zhuzhu\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe"
 if (-not (Test-Path $zig)) { $zig = "zig" }
 if (-not (Test-Path $py)) { $py = "python" }
-$apps = @("stopwatch", "timer", "unitconvert", "sysinfo", "calendar")
+$apps = @("stopwatch", "timer", "unitconvert", "sysinfo", "calendar", "worldclock", "metronome", "habits", "baseconv", "sketch")
 $dist = Join-Path $PSScriptRoot "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
 $build = Join-Path $PSScriptRoot "build"

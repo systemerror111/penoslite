@@ -16,15 +16,15 @@ http://<笔屏首页显示的 IP>:8080
 ## 双源应用商店（翔速 + GitHub）
 
 - 翔速源：`https://xiangsudev.cn/plugin-center/api/pen_apps.json`
-- PenOS GitHub 源：`https://raw.githubusercontent.com/systemerror111/penoslite/store/catalog.json`
-  （本仓库 `store` 分支；笔端经 `ghproxy.net` 镜像拉取，失败自动回退 `gh-proxy.com` / raw；当前含 5 个 papp）
+- **xs源**：`https://raw.githubusercontent.com/systemerror111/penoslite/store/xs.json`
+  （本仓库 `store` 分支；笔端经 `ghproxy.net` 镜像拉取，失败自动回退 `gh-proxy.com` / raw；当前含 10 个 papp）
 - 笔端商店与网页商店合并显示两个源，每行带 `翔速` / `GitHub` 来源标签，状态栏显示两源数量；
 - 安装包仍由笔端下载并校验 SHA-256；网页 `/api/store` 返回每个应用的 `source` 与 `sources` 数量；
 - 发布方法见 `docs/store-source.md`；`store` 分支内容由 `tools/make_store_branch.py` 生成。
 
-## 附带 papps（5 个小应用）
+## 附带 papps（10 个小应用）
 
-秒表、倒计时、单位换算、系统信息、日历（独立 papp，安装在 `/sys_data/panel/apps/<id>/1.0.0/`）。
+秒表、倒计时、单位换算、系统信息、日历、世界时钟、节拍器、习惯打卡、进制转换、画板（独立 papp，安装在 `/sys_data/panel/apps/<id>/1.0.0/`）。
 源码/构建：`papps/`；安装包：`papps/dist/*.papp`；说明见 `papps/README.md`。
 构建：`powershell -File papps\build.ps1`；安装后出现在应用页第 3/4、4/4 页。
 

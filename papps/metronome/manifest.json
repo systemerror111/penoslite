@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "format": "papp",
+  "id": "metronome",
+  "name": "节拍器",
+  "version": "1.0.0",
+  "summary": "40-240 BPM 节拍器，四拍指示灯 + 滴答声",
+  "category": "工具",
+  "author": "PenOS",
+  "entry": "app",
+  "icon": "icon.rgb",
+  "minPanelVersion": "0.14.0",
+  "permissions": []
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "format": "papp",
+  "id": "habits",
+  "name": "习惯打卡",
+  "version": "1.0.0",
+  "summary": "喝水/阅读/运动/早起每日打卡，数据按天保存",
+  "category": "生活",
+  "author": "PenOS",
+  "entry": "app",
+  "icon": "icon.rgb",
+  "minPanelVersion": "0.14.0",
+  "permissions": []
+}

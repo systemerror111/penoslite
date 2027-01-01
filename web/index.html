@@ -141,7 +141,7 @@ input[type=range]{flex:1;accent-color:var(--primary)}
       <div class="store-head">
         <div>
           <div style="font-weight:800;font-size:16px">应用商店</div>
-          <div class="hint" style="margin-top:2px">来自 Xiangsu 源 + PenOS GitHub 源（store 分支 catalog.json，经 ghproxy.net 镜像），安装包由笔端直接下载并校验 SHA-256。</div>
+          <div class="hint" style="margin-top:2px">来自 Xiangsu 源 + PenOS GitHub 源（store 分支 xs.json，经 ghproxy.net 镜像），安装包由笔端直接下载并校验 SHA-256。</div>
         </div>
         <button class="ghost small" id="store-refresh">刷新</button>
       </div>
@@ -747,7 +747,7 @@ input[type=range]{flex:1;accent-color:var(--primary)}
       var title = document.createElement('div'); title.className = 'title';
       var nm = document.createElement('span'); nm.textContent = a.name || a.id;
       title.appendChild(nm);
-      var stg = document.createElement('span'); stg.className = 'tag'; stg.textContent = a.source === 'github' ? 'GitHub 源' : '翔速源'; title.appendChild(stg);
+      var stg = document.createElement('span'); stg.className = 'tag'; stg.textContent = a.source === 'github' ? 'xs源' : '翔速源'; title.appendChild(stg);
       if (a.category) { var tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = a.category; title.appendChild(tg); }
       if (a.minPanelVersion) { var tg2 = document.createElement('span'); tg2.className = 'tag'; tg2.textContent = '≥' + a.minPanelVersion; title.appendChild(tg2); }
       var desc = document.createElement('div'); desc.className = 'desc'; desc.textContent = a.summary || '';

@@ -532,6 +532,46 @@ static void pui_alarm_async(void) {
     }
 }
 
+
+static void pui_tick_async(void) {
+    const char *path = "/tmp/pui_tick.wav";
+    FILE *f = fopen(path, "wb");
+    if (!f) return;
+    const int rate = 22050;
+    int tone_n = rate * 30 / 1000;
+    uint32_t data_n = (uint32_t)tone_n;
+    fwrite("RIFF", 1, 4, f);
+    pui_w32(f, 36 + data_n * 2);
+    fwrite("WAVEfmt ", 1, 8, f);
+    pui_w32(f, 16);
+    pui_w16(f, 1);
+    pui_w16(f, 1);
+    pui_w32(f, rate);
+    pui_w32(f, rate * 2);
+    pui_w16(f, 2);
+    pui_w16(f, 16);
+    fwrite("data", 1, 4, f);
+    pui_w32(f, data_n * 2);
+    int half = rate / 1500 / 2;
+    if (half < 1) half = 1;
+    for (int i = 0; i < tone_n; i++) {
+        int env = 9 - (i * 9 / tone_n);
+        int16_t s = ((i / half) & 1) ? (int16_t)(1000 * env) : (int16_t)(-1000 * env);
+        pui_w16(f, (uint16_t)s);
+    }
+    fclose(f);
+    pid_t p = fork();
+    if (p == 0) {
+        setpgid(0, 0);
+        pid_t q = fork();
+        if (q == 0) {
+            execlp("aplay", "aplay", "-q", path, (char *)NULL);
+            _exit(1);
+        }
+        _exit(0);
+    }
+}
+
 /* standard app prologue/epilogue helpers */
 static int pui_app_begin(void) {
     signal(SIGPIPE, SIG_IGN);

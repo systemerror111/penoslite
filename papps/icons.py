@@ -32,6 +32,41 @@ def icon_for(kind):
         d.ellipse((40, 66, 56, 82), fill=(255, 255, 255))
         d.rectangle((16, 20, 26, 76), fill=(0xE8, 0xDE, 0xF8))
         d.rectangle((70, 30, 80, 76), fill=(0xE8, 0xDE, 0xF8))
+    elif kind == "worldclock":
+        d.rounded_rectangle((0, 0, 95, 95), radius=24, fill=(0x00, 0x5C, 0x8C))
+        d.ellipse((16, 16, 80, 80), outline=(255, 255, 255), width=6)
+        d.line((48, 48, 48, 28), fill=(255, 255, 255), width=5)
+        d.line((48, 48, 64, 58), fill=(255, 255, 255), width=5)
+        d.line((48, 48, 32, 58), fill=(0xE8, 0xDE, 0xF8), width=4)
+    elif kind == "metronome":
+        d.rounded_rectangle((0, 0, 95, 95), radius=24, fill=(0x79, 0x2E, 0x8A))
+        d.polygon([(30, 22), (66, 22), (78, 80), (18, 80)], fill=(255, 255, 255))
+        d.line((48, 68, 68, 30), fill=(0x79, 0x2E, 0x8A), width=5)
+        d.ellipse((60, 24, 72, 36), fill=(0x79, 0x2E, 0x8A))
+        d.ellipse((36, 50, 60, 74), fill=(0xE8, 0xDE, 0xF8))
+    elif kind == "habits":
+        d.rounded_rectangle((0, 0, 95, 95), radius=24, fill=(0x14, 0x6C, 0x2E))
+        for i in range(3):
+            y = 22 + i * 20
+            d.rounded_rectangle((18, y, 78, y + 12), radius=6, fill=(255, 255, 255))
+            if i < 2:
+                d.rectangle((26, y + 4, 38, y + 8), fill=(0x14, 0x6C, 0x2E))
+        d.ellipse((62, 62, 80, 80), fill=(0xE8, 0xDE, 0xF8))
+    elif kind == "baseconv":
+        d.rounded_rectangle((0, 0, 95, 95), radius=24, fill=(0x4A, 0x44, 0x55))
+        d.rectangle((18, 20, 78, 34), fill=(255, 255, 255))
+        d.rectangle((18, 40, 78, 52), fill=(0xE8, 0xDE, 0xF8))
+        d.rectangle((18, 58, 78, 70), fill=(0xB0, 0xA8, 0xC0))
+        d.rectangle((30, 40, 38, 52), fill=(0x4A, 0x44, 0x55))
+        d.rectangle((52, 40, 60, 52), fill=(0x4A, 0x44, 0x55))
+        d.rectangle((24, 58, 32, 70), fill=(0x4A, 0x44, 0x55))
+        d.rectangle((42, 58, 50, 70), fill=(0x4A, 0x44, 0x55))
+        d.rectangle((60, 58, 68, 70), fill=(0x4A, 0x44, 0x55))
+    elif kind == "sketch":
+        d.rounded_rectangle((0, 0, 95, 95), radius=24, fill=(0xE8, 0xDE, 0xF8))
+        d.polygon([(20, 70), (28, 48), (62, 18), (76, 32), (50, 66)], fill=(0x67, 0x50, 0xA4))
+        d.polygon([(20, 70), (28, 48), (36, 60)], fill=(0xB3, 0x26, 0x1E))
+        d.line((28, 48, 62, 18), fill=(255, 255, 255), width=4)
     else:  # calendar
         d.rounded_rectangle((0, 0, 95, 95), radius=24, fill=(0xB3, 0x26, 0x1E))
         d.rounded_rectangle((16, 22, 80, 82), radius=10, fill=(255, 255, 255))

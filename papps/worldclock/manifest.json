@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "format": "papp",
+  "id": "worldclock",
+  "name": "世界时钟",
+  "version": "1.0.0",
+  "summary": "北京、东京、伦敦、纽约实时时间",
+  "category": "工具",
+  "author": "PenOS",
+  "entry": "app",
+  "icon": "icon.rgb",
+  "minPanelVersion": "0.14.0",
+  "permissions": []
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "format": "papp",
+  "id": "baseconv",
+  "name": "进制转换",
+  "version": "1.0.0",
+  "summary": "十进制 / 十六进制 / 二进制互转",
+  "category": "工具",
+  "author": "PenOS",
+  "entry": "app",
+  "icon": "icon.rgb",
+  "minPanelVersion": "0.14.0",
+  "permissions": []
+}
