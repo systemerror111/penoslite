@@ -34,7 +34,7 @@
 - **控制中心**：主页下滑，WiFi / 电筒 / 截图 / 锁定 / 待机 5 个带图标的 MD3 磁贴 + 亮度/音量滑条
 - **小组件**：主页上滑进入（Xiangsu PenOS 组件协议，`PAPP_WIDGET_OUT` JSON），双击卡片打开应用、下滑返回
   已实测：单词卡「今日复习」、课程表（text/metric 布局）；`render=native` 组件（B 站、计算器）会被跳过
-- **锁屏 / PIN**：锁屏页（大号时间与时钟页同款抗锯齿数字字体）、PIN 输入、双击亮屏；10 秒无操作自动息屏（`auto_off`，可在网页/笔端设置开关）
+- **锁屏 / PIN**：锁屏页（大号时间与时钟页同款抗锯齿数字字体）、PIN 输入、轻触亮屏；10 秒无操作自动息屏（`auto_off`，可在网页/笔端设置开关）
 - **字体**：默认 **HarmonyOS Sans SC Black** 抗锯齿字库（24px 界面字、16px 汉字 2.1 万字、ASCII、时钟大数字）；
   网页「设置 → 字体」可上传 `.ttf/.otf/.woff/.woff2`（浏览器栅格化为 PNF1 alpha 字库）并随时恢复默认
 - **时钟颜色**：网页取色器设置 `clock_color`；时间显示为连写数字（如 `2235`，无冒号）
@@ -46,6 +46,9 @@
 - **启动画面**：面板启动后显示约 1.2 秒 PENOS LITE + 作业帮词典笔D2 再进入桌面
 - **WiFi 未连接提示**：主页右栏红色“WiFi 未连接”
 - **笔端设置开关**：自动息屏、待机、锁屏、PIN 开/关（开启默认 1234，可在网页改）
+
+- **附带 papps（5 个小应用）**：秒表、倒计时、单位换算、系统信息、日历；源码与构建在 `papps/`，
+  安装包在 `papps/dist/*.papp`（详见 [papps/README.md](papps/README.md)），安装后出现在应用页（按 id 排序）
 
 ### 内置应用与工具
 - **查词**：启动原厂词典 App；**原厂**：一键切回原厂桌面（不覆盖系统分区）
@@ -103,19 +106,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\package.ps1
 # 3. （可选）重新生成 HarmonyOS 抗锯齿字库（需要 HarmonyOS_Sans_SC_Black.ttf）
 python tools\gen_harmony_fonts.py
 python tools\gen_bigfont.py
-# 4. （可选）重新构建 oclrender（需先准备第三方源码）
+# 4. （可选）构建 5 个 papp
+powershell -NoProfile -ExecutionPolicy Bypass -File .\papps\build.ps1
+# 5. （可选）重新构建 oclrender（需先准备第三方源码）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build_oclrender.ps1
 ```
 
 ## 仓库结构
 
 ```
+papps/          5 个独立 papp（秒表/倒计时/单位换算/系统信息/日历）源码、icon 生成与 build.ps1
 src/            panel.c（主面板，~9700 行）、cnfont/cjkfont/latin16/digfont/bigfont 字库头文件、font5x7、minimp3
 web/index.html  手机/电脑网页端（单文件，MD3 sober 风格）
 scripts/        build.ps1 / package.ps1 / install.ps1 / install-device.sh / pre_run.sh / ocl_install.sh / ppk_install.sh 等
 sdk/            papp SDK（penos_sdk.h、example、pack.ps1）
 docs/           ocl-spec.md、ppk-spec-v2.md、ppk-spec.md、widget-protocol.md
 screenshots/    界面截图
+papps/          5 个独立 papp（秒表/倒计时/单位换算/系统信息/日历）源码、icon 生成与 build.ps1
 tools/          oclrender 源码（tools/oclrender/）与字库/构建脚本（第三方源码与 Zig 不入库，见 tools/README.md）
 ```
 
@@ -185,7 +192,7 @@ tools/          oclrender 源码（tools/oclrender/）与字库/构建脚本（�
 | 0.11 | 应用页回卡片式、设置开关（息屏/待机/锁屏）、时钟颜色、页面内翻页动画 |
 | 0.12 | OCL 表盘（时钟/锁屏）、PPK 规范 v2 |
 | 0.13 | 内置 QuickJS+LiteHTML `oclrender`（OCL HTML/CSS/JS 实时渲染）、默认 HarmonyOS Sans SC Black 全 alpha 字库、时间去掉冒号连写、锁屏时间改用时钟页大数字字体、型号更名为作业帮词典笔D2、新增刷入教程 |
-| 0.14 | MD3 设置页（chips/滑条/tonal 按钮）、控制中心新增设置磁贴、低电量提醒、充电动画、启动画面、WiFi 未连接红字、笔端 PIN 开关 |
+| 0.14 | MD3 设置页（chips/滑条/tonal 按钮）、控制中心新增设置磁贴、低电量提醒、充电动画、启动画面、WiFi 未连接红字、笔端 PIN 开关、5 个 papp（秒表/倒计时/单位换算/系统信息/日历）、单击唤醒屏幕 |
 
 ## 字体与致谢
 

@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "format": "papp",
+  "id": "calendar",
+  "name": "日历",
+  "version": "1.0.0",
+  "summary": "月历视图，今天高亮，可翻月",
+  "category": "工具",
+  "author": "PenOS",
+  "entry": "app",
+  "icon": "icon.rgb",
+  "minPanelVersion": "0.14.0",
+  "permissions": []
+}

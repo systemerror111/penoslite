@@ -7903,15 +7903,8 @@ static void handle_touch_input(void) {
         if (ev.type == EV_KEY && ev.code == BTN_TOUCH && ev.value == 1) {
             last_activity_ms = now_ms();
             if (screen_off) {
-                long now = now_ms();
-                if (off_tap_pending && now - off_tap_ms <= 600) {
-                    off_tap_pending = 0;
-                    screen_off_set(0);
-                    wake_ignore_touch = 1;
-                } else {
-                    off_tap_pending = 1;
-                    off_tap_ms = now;
-                }
+                /* single touch wakes the screen immediately (and the same touch acts as a tap) */
+                screen_off_set(0);
             }
         }
         if (ui_suspended) {

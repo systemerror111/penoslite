@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "format": "papp",
+  "id": "unitconvert",
+  "name": "单位换算",
+  "version": "1.0.0",
+  "summary": "长度、重量、温度单位互转",
+  "category": "工具",
+  "author": "PenOS",
+  "entry": "app",
+  "icon": "icon.rgb",
+  "minPanelVersion": "0.14.0",
+  "permissions": []
+}

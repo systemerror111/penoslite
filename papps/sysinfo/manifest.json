@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "format": "papp",
+  "id": "sysinfo",
+  "name": "系统信息",
+  "version": "1.0.0",
+  "summary": "电量、温度、运行时间、内存、存储、网络",
+  "category": "系统",
+  "author": "PenOS",
+  "entry": "app",
+  "icon": "icon.rgb",
+  "minPanelVersion": "0.14.0",
+  "permissions": []
+}

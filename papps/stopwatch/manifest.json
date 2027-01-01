@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "format": "papp",
+  "id": "stopwatch",
+  "name": "秒表",
+  "version": "1.0.0",
+  "summary": "毫秒级计时、暂停、单圈、重置",
+  "category": "工具",
+  "author": "PenOS",
+  "entry": "app",
+  "icon": "icon.rgb",
+  "minPanelVersion": "0.14.0",
+  "permissions": []
+}
